@@ -1,81 +1,206 @@
-"""Build polished 10-slide PowerPoint (.pptx) presentation (5 members x 2 min each)."""
+"""Build a polished, conference-grade 10-slide PowerPoint presentation (16:9).
+5 team members x 2 slides each (2 min per member = 10 min total).
+"""
 from pathlib import Path
+from PIL import Image
 from pptx import Presentation
-from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
 from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.util import Inches, Pt
 
-NAVY = RGBColor(15, 23, 42)      # #0F172A
-SLATE = RGBColor(30, 41, 59)     # #1E293B
-TEAL = RGBColor(13, 148, 136)    # #0D9488
-AMBER = RGBColor(217, 119, 6)    # #D97706
+# Cohesive Academic Palette
+NAVY = RGBColor(11, 17, 32)       # #0B1120 — deep hero & headers
+SLATE = RGBColor(30, 41, 59)      # #1E293B — dark cards / titles
+TEAL = RGBColor(13, 148, 136)     # #0D9488 — primary accent
+TEAL_LT = RGBColor(204, 251, 241) # #CCFBF1 — soft teal tint
+TEAL_DK = RGBColor(15, 118, 110)  # #0F766E — readable teal text
+AMBER = RGBColor(217, 119, 6)     # #D97706 — Arabic / warning accent
+AMBER_LT = RGBColor(254, 243, 199)
+ROSE = RGBColor(190, 18, 60)      # #BE123C — regression highlight
+BLUE = RGBColor(37, 99, 235)      # #2563EB — secondary accent
+CANVAS = RGBColor(241, 245, 249)  # #F1F5F9 — soft slide background
 WHITE = RGBColor(255, 255, 255)
-LIGHT_BG = RGBColor(248, 250, 252)
-DARK_TXT = RGBColor(30, 41, 59)
-MUTED = RGBColor(100, 116, 139)
+BORDER = RGBColor(203, 213, 225)  # #CBD5E1 — subtle card stroke
+ROW_ALT = RGBColor(248, 250, 252)
+BODY = RGBColor(51, 65, 85)       # #334155
+MUTED = RGBColor(100, 116, 139)   # #64748B
+
+FONT = "Segoe UI"
+MONO = "Consolas"
 
 FIG_DIR = Path("results/figures")
 OUT_PATH = Path("docs/Presentation.pptx")
 
+SLIDE_W = 13.333
+SLIDE_H = 7.5
+
 
 def set_bg(slide, color):
-    bg = slide.background
-    fill = bg.fill
+    fill = slide.background.fill
     fill.solid()
     fill.fore_color.rgb = color
 
 
-def add_header(slide, title, speaker_tag, slide_num):
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.1))
-    bar.fill.solid()
-    bar.fill.fore_color.rgb = NAVY
-    bar.line.fill.background()
+def add_rect(slide, x, y, w, h, fill_color, border_color=None, border_pt=0.75, rounded=False):
+    shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
+    sh = slide.shapes.add_shape(shape_type, Inches(x), Inches(y), Inches(w), Inches(h))
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = fill_color
+    if rounded:
+        sh.adjustments[0] = 0.04
+    if border_color is not None:
+        sh.line.color.rgb = border_color
+        sh.line.width = Pt(border_pt)
+    else:
+        sh.line.fill.background()
+    sh.shadow.inherit = False
+    return sh
 
-    accent = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(1.1), Inches(13.333), Inches(0.06))
-    accent.fill.solid()
-    accent.fill.fore_color.rgb = TEAL
-    accent.line.fill.background()
 
-    tb = slide.shapes.add_textbox(Inches(0.6), Inches(0.2), Inches(9.5), Inches(0.7))
+def add_text(slide, x, y, w, h, text, size=14, bold=False, italic=False,
+             color=BODY, align=PP_ALIGN.LEFT, font_name=FONT, valign=MSO_ANCHOR.TOP):
+    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
+    tf.vertical_anchor = valign
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Pt(2)
     p = tf.paragraphs[0]
-    p.text = title
-    p.font.size = Pt(26)
-    p.font.bold = True
-    p.font.color.rgb = WHITE
-
-    tag = slide.shapes.add_textbox(Inches(10.0), Inches(0.32), Inches(2.8), Inches(0.45))
-    pt = tag.text_frame.paragraphs[0]
-    pt.text = f"{speaker_tag}  |  {slide_num}/10"
-    pt.alignment = PP_ALIGN.RIGHT
-    pt.font.size = Pt(12)
-    pt.font.color.rgb = RGBColor(148, 163, 184)
+    p.alignment = align
+    r = p.add_run()
+    r.text = text
+    r.font.name = font_name
+    r.font.size = Pt(size)
+    r.font.bold = bold
+    r.font.italic = italic
+    r.font.color.rgb = color
+    return tb
 
 
-def add_bullets(slide, left, top, width, height, items, font_size=16):
-    tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
+def add_rich_bullets(slide, x, y, w, h, items, size=13.5, space_after=7, color=BODY, lead_color=NAVY):
+    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Pt(2)
     for i, item in enumerate(items):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.space_after = Pt(10)
+        p.space_after = Pt(space_after)
+        p.line_spacing = 1.18
         if isinstance(item, tuple):
-            lead, body = item
-            r1 = p.add_run()
-            r1.text = "• " + lead + " "
-            r1.font.bold = True
-            r1.font.size = Pt(font_size)
-            r1.font.color.rgb = NAVY
-            r2 = p.add_run()
-            r2.text = body
-            r2.font.size = Pt(font_size)
-            r2.font.color.rgb = DARK_TXT
+            lead, rest = item
+            r0 = p.add_run(); r0.text = "▪  "; r0.font.name = FONT; r0.font.size = Pt(size); r0.font.color.rgb = TEAL; r0.font.bold = True
+            r1 = p.add_run(); r1.text = lead + " "; r1.font.name = FONT; r1.font.size = Pt(size); r1.font.color.rgb = lead_color; r1.font.bold = True
+            r2 = p.add_run(); r2.text = rest; r2.font.name = FONT; r2.font.size = Pt(size); r2.font.color.rgb = color
         else:
-            p.text = "• " + item
-            p.font.size = Pt(font_size)
-            p.font.color.rgb = DARK_TXT
+            r0 = p.add_run(); r0.text = "▪  "; r0.font.name = FONT; r0.font.size = Pt(size); r0.font.color.rgb = TEAL; r0.font.bold = True
+            r1 = p.add_run(); r1.text = item; r1.font.name = FONT; r1.font.size = Pt(size); r1.font.color.rgb = color
+    return tb
+
+
+def add_chrome(slide, section, title, speaker, num, total=10):
+    """Consistent header + subtle footer for content slides."""
+    set_bg(slide, CANVAS)
+    # Top white header strip with navy bottom accent line
+    add_rect(slide, 0, 0, SLIDE_W, 1.08, WHITE)
+    add_rect(slide, 0, 1.08, SLIDE_W, 0.04, BORDER)
+    add_rect(slide, 0, 1.08, 2.4, 0.04, TEAL)
+
+    # Section kicker
+    add_text(slide, 0.6, 0.16, 8.0, 0.25, section.upper(), size=9.5, bold=True, color=TEAL_DK)
+    # Slide title
+    add_text(slide, 0.6, 0.39, 10.2, 0.52, title, size=23, bold=True, color=NAVY)
+
+    # Speaker pill top-right
+    pill = add_rect(slide, 10.35, 0.34, 2.38, 0.40, CANVAS, border_color=BORDER, border_pt=0.75, rounded=True)
+    pill.adjustments[0] = 0.45
+    add_text(slide, 10.42, 0.38, 2.24, 0.32, speaker, size=10.5, bold=True, color=SLATE,
+             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    # Footer
+    add_rect(slide, 0.6, 7.06, SLIDE_W - 1.2, 0.015, BORDER)
+    add_text(slide, 0.6, 7.12, 8.0, 0.28,
+             "Topic #15  •  Bytes vs. Code Points in Arabic UTF-8  •  Algorithms Course Project",
+             size=9, color=MUTED)
+    add_text(slide, 11.4, 7.12, 1.33, 0.28, f"{num:02d} / {total:02d}",
+             size=9.5, bold=True, color=SLATE, align=PP_ALIGN.RIGHT)
+
+
+def add_framed_picture(slide, img_path, x, y, max_w, max_h, caption=None):
+    """Place a PNG inside a crisp white card, preserving aspect ratio without overflow."""
+    cap_h = 0.38 if caption else 0.0
+    add_rect(slide, x, y, max_w, max_h, WHITE, border_color=BORDER, border_pt=0.75, rounded=True)
+    pad = 0.14
+    avail_w = max_w - 2 * pad
+    avail_h = max_h - 2 * pad - cap_h
+
+    with Image.open(img_path) as im:
+        iw, ih = im.size
+    aspect = iw / ih
+    if avail_w / avail_h > aspect:
+        ph = avail_h
+        pw = ph * aspect
+    else:
+        pw = avail_w
+        ph = pw / aspect
+
+    px = x + (max_w - pw) / 2
+    py = y + pad + (avail_h - ph) / 2
+    slide.shapes.add_picture(str(img_path), Inches(px), Inches(py), width=Inches(pw), height=Inches(ph))
+
+    if caption:
+        add_text(slide, x + 0.18, y + max_h - cap_h - 0.02, max_w - 0.36, cap_h,
+                 caption, size=10, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+
+def add_card(slide, x, y, w, h, accent_color=TEAL, top_bar=True):
+    add_rect(slide, x, y, w, h, WHITE, border_color=BORDER, border_pt=0.75, rounded=True)
+    if accent_color is not None:
+        if top_bar:
+            add_rect(slide, x + 0.02, y, w - 0.04, 0.07, accent_color)
+        else:
+            add_rect(slide, x, y + 0.02, 0.08, h - 0.04, accent_color)
+
+
+def add_kpi(slide, x, y, w, h, value, label, sub="", accent=TEAL):
+    add_card(slide, x, y, w, h, accent_color=accent, top_bar=False)
+    add_text(slide, x + 0.24, y + 0.14, w - 0.36, 0.56, value, size=28, bold=True, color=accent)
+    add_text(slide, x + 0.24, y + 0.68, w - 0.36, 0.32, label, size=12, bold=True, color=NAVY)
+    if sub:
+        add_text(slide, x + 0.24, y + 0.96, w - 0.36, h - 1.04, sub, size=10.5, color=MUTED)
+
+
+def style_table(slide, x, y, w, h, headers, rows, col_widths=None, aligns=None, font_size=11):
+    tbl_shape = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(x), Inches(y), Inches(w), Inches(h))
+    tbl = tbl_shape.table
+    tbl.first_row = True
+    if col_widths:
+        for i, cw in enumerate(col_widths):
+            tbl.columns[i].width = Inches(cw)
+
+    for c, h_text in enumerate(headers):
+        cell = tbl.cell(0, c)
+        cell.fill.solid(); cell.fill.fore_color.rgb = NAVY
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        cell.margin_left = cell.margin_right = Inches(0.1)
+        p = cell.text_frame.paragraphs[0]
+        p.alignment = aligns[c] if aligns else PP_ALIGN.LEFT
+        r = p.add_run(); r.text = h_text; r.font.name = FONT; r.font.size = Pt(font_size); r.font.bold = True; r.font.color.rgb = WHITE
+
+    for r_idx, row in enumerate(rows):
+        bg = WHITE if r_idx % 2 == 0 else ROW_ALT
+        for c, val in enumerate(row):
+            cell = tbl.cell(r_idx + 1, c)
+            cell.fill.solid(); cell.fill.fore_color.rgb = bg
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.margin_left = cell.margin_right = Inches(0.1)
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = aligns[c] if aligns else PP_ALIGN.LEFT
+            bold = isinstance(val, tuple)
+            txt = val[0] if bold else str(val)
+            col = val[1] if (bold and len(val) > 1) else BODY
+            rn = p.add_run(); rn.text = txt; rn.font.name = FONT; rn.font.size = Pt(font_size - 0.3)
+            rn.font.bold = bold; rn.font.color.rgb = col
+    return tbl_shape
 
 
 def add_notes(slide, text):
@@ -84,175 +209,375 @@ def add_notes(slide, text):
 
 def build():
     prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
+    prs.slide_width = Inches(SLIDE_W)
+    prs.slide_height = Inches(SLIDE_H)
     blank = prs.slide_layouts[6]
 
-    # Slide 1: Title
+    # =========================================================================
+    # SLIDE 1 — HERO TITLE (Nour El-Din Wael, 0:00–1:00)
+    # =========================================================================
     s = prs.slides.add_slide(blank)
     set_bg(s, NAVY)
-    stripe = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(0.28), Inches(7.5))
-    stripe.fill.solid(); stripe.fill.fore_color.rgb = TEAL; stripe.line.fill.background()
+    # Geometric accent strips
+    add_rect(s, 0, 0, 0.22, SLIDE_H, TEAL)
+    add_rect(s, 11.7, 0, 1.633, SLIDE_H, RGBColor(17, 26, 46))
+    add_rect(s, 11.7, 0, 0.04, SLIDE_H, RGBColor(30, 58, 76))
+    # Subtle decorative byte blocks on right
+    for i, (hx, col) in enumerate([("0xD8", TEAL), ("0xA7", SLATE), ("0xD9", AMBER), ("0x84", SLATE), ("0xD8", TEAL), ("0xB9", SLATE)]):
+        add_rect(s, 12.05, 1.15 + i * 0.88, 0.92, 0.62, col, border_color=RGBColor(71, 85, 105), rounded=True)
+        add_text(s, 12.05, 1.15 + i * 0.88, 0.92, 0.62, hx, size=13, bold=True, color=WHITE,
+                 font_name=MONO, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    tb = s.shapes.add_textbox(Inches(0.9), Inches(1.4), Inches(11.5), Inches(2.4))
-    tf = tb.text_frame; tf.word_wrap = True
-    p0 = tf.paragraphs[0]
-    p0.text = "ALGORITHMS COURSE PROJECT  •  TOPIC #15"
-    p0.font.size = Pt(14); p0.font.bold = True; p0.font.color.rgb = RGBColor(45, 212, 191)
-    p1 = tf.add_paragraph()
-    p1.text = "Bytes vs. Code Points in Arabic UTF-8"
-    p1.space_before = Pt(14)
-    p1.font.size = Pt(42); p1.font.bold = True; p1.font.color.rgb = WHITE
-    p2 = tf.add_paragraph()
-    p2.text = "An Experimental Study of Exact String Matching Algorithms"
-    p2.space_before = Pt(8)
-    p2.font.size = Pt(22); p2.font.color.rgb = RGBColor(203, 213, 225)
+    add_text(s, 0.85, 1.05, 10.2, 0.35, "ALGORITHMS COURSE PROJECT   •   TOPIC #15   •   EXPERIMENTAL STUDY",
+             size=11.5, bold=True, color=RGBColor(45, 212, 191))
+    add_text(s, 0.85, 1.55, 10.3, 1.15, "Bytes vs. Code Points in Arabic UTF-8",
+             size=40, bold=True, color=WHITE)
+    add_text(s, 0.85, 2.48, 10.2, 0.55, "An Experimental Study of Exact String Matching Algorithms",
+             size=21, color=RGBColor(203, 213, 225))
 
-    rq = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.9), Inches(4.05), Inches(11.5), Inches(1.1))
-    rq.fill.solid(); rq.fill.fore_color.rgb = SLATE; rq.line.color.rgb = TEAL
-    rtf = rq.text_frame; rtf.word_wrap = True; rtf.margin_left = Inches(0.3); rtf.margin_top = Inches(0.2)
-    rp = rtf.paragraphs[0]
-    rp.text = 'RQ: "Do KMP, Boyer–Moore–Horspool, and Aho–Corasick rank differently on Arabic UTF-8 text than on English, and does working on bytes vs. code points matter?"'
-    rp.font.size = Pt(16); rp.font.italic = True; rp.font.color.rgb = WHITE
+    # Research question box
+    add_rect(s, 0.85, 3.35, 10.2, 1.22, SLATE, border_color=TEAL, border_pt=1.2, rounded=True)
+    add_rect(s, 0.85, 3.35, 0.1, 1.22, TEAL)
+    add_text(s, 1.18, 3.48, 9.6, 0.28, "RESEARCH QUESTION", size=9.5, bold=True, color=RGBColor(45, 212, 191))
+    add_text(s, 1.18, 3.76, 9.6, 0.72,
+             "“Do KMP, Boyer–Moore–Horspool, and Aho–Corasick rank differently on Arabic UTF-8 text than on English, and does operating on raw bytes versus decoded Unicode code points matter?”",
+             size=14.5, italic=True, color=WHITE)
 
-    names = s.shapes.add_textbox(Inches(0.9), Inches(5.55), Inches(11.5), Inches(1.3))
-    ntf = names.text_frame; ntf.word_wrap = True
-    np0 = ntf.paragraphs[0]
-    np0.text = "Team Members:"
-    np0.font.size = Pt(13); np0.font.bold = True; np0.font.color.rgb = RGBColor(45, 212, 191)
-    np1 = ntf.add_paragraph()
-    np1.text = "Nour El-Din Wael Abdelraouf Mohamed  •  Yasser Walid Abdelgawad Elmahdy  •  Ibrahim Abdelsalam Mahmoud\nNasr El-Din Ibrahim Elsayed  •  John Asaad Ghabrial"
-    np1.space_before = Pt(4)
-    np1.font.size = Pt(15); np1.font.color.rgb = RGBColor(226, 232, 240)
-    add_notes(s, "Speaker: Nour El-Din Wael (0:00-1:00). Introduce the team, topic #15, and the 1-sentence research question.")
-
-    # Slide 2: Motivation & UTF-8 Skew (Nour El-Din)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Why Arabic UTF-8 Is Different", "Nour El-Din Wael", 2)
-    add_bullets(s, 0.7, 1.5, 6.2, 5.2, [
-        ("English (ASCII):", "1 byte per character, evenly spread across letters a–z."),
-        ("Arabic (UTF-8):", "2 bytes per character — nearly every letter & diacritic starts with 0xD8 or 0xD9!"),
-        ("Our Measured Byte Skew:", "Nearly HALF of every Arabic UTF-8 file consists of just two byte values."),
-        ("Correctness First:", "Naive (Ch. 2 linear scan) & KMP (Bytes + CodePoints) verified 100% against std::string::find before timing."),
-    ], font_size=17)
-
-    # KPI boxes on right
-    cards = [
-        ("0.00%", "0xD8 / 0xD9 in English\n(english_sahih, 1.00 B/char)", RGBColor(71, 85, 105)),
-        ("42.33%", "0xD8 / 0xD9 in Plain Arabic\n(quran_clean, 1.74 B/char)", TEAL),
-        ("45.51%", "0xD8 / 0xD9 in Diacritized Arabic\n(quran_diacritized, 1.84 B/char)", AMBER),
+    # 5-member clean grid
+    members = [
+        ("Nour El-Din Wael", "Naive, KMP & Oracle"),
+        ("Yasser Walid", "Boyer–Moore–Horspool"),
+        ("Ibrahim Abdelsalam", "Aho–Corasick"),
+        ("Nasr El-Din Ibrahim", "Corpora & Baselines"),
+        ("John Asaad", "Harness & Statistics"),
     ]
-    for idx, (big, sub, col) in enumerate(cards):
-        box = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(7.4), Inches(1.55 + idx * 1.75), Inches(5.2), Inches(1.45))
-        box.fill.solid(); box.fill.fore_color.rgb = col; box.line.fill.background()
-        tf = box.text_frame; tf.word_wrap = True; tf.margin_left = Inches(0.3); tf.margin_top = Inches(0.18)
-        p1 = tf.paragraphs[0]; p1.text = big; p1.font.size = Pt(34); p1.font.bold = True; p1.font.color.rgb = WHITE
-        p2 = tf.add_paragraph(); p2.text = sub; p2.font.size = Pt(14); p2.font.color.rgb = RGBColor(241, 245, 249)
-    add_notes(s, "Speaker: Nour El-Din Wael (1:00-2:00). Connect Naive to Ch. 2 Linear Search. Explain 0xD8/0xD9 skew.")
+    mw = 1.94
+    for i, (name, role) in enumerate(members):
+        mx = 0.85 + i * (mw + 0.125)
+        add_rect(s, mx, 5.15, mw, 1.05, RGBColor(20, 30, 52), border_color=RGBColor(51, 65, 85), rounded=True)
+        add_text(s, mx + 0.1, 5.30, mw - 0.2, 0.42, name, size=11, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
+        add_text(s, mx + 0.1, 5.72, mw - 0.2, 0.35, role, size=9, color=RGBColor(148, 163, 184), align=PP_ALIGN.CENTER)
 
-    # Slide 3: KMP vs BMH (Yasser)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Single-Pattern Algorithms: Naive, KMP & BMH", "Yasser Walid", 3)
-    add_bullets(s, 0.7, 1.5, 5.5, 5.2, [
-        ("Naive (Ch. 2):", "Slide window by 1, compare left-to-right. Worst-case O(n·m)."),
-        ("KMP:", "Precomputes lps array; text pointer never moves backward. Guaranteed O(n+m)."),
-        ("Boyer–Moore–Horspool (BMH):", "Compares right-to-left and jumps ahead using bad-character shift table."),
-        ("BMH_Bytes:", "256-entry array (2 KB) — hit by 0xD8/0xD9 collisions."),
-        ("BMH_CodePoints:", "2,048-entry table (16 KB, covers full Arabic block U+0600..U+06FF) + map fallback."),
-    ], font_size=16)
-    s.shapes.add_picture(str(FIG_DIR / "fig3_bmh_shift.png"), Inches(6.4), Inches(1.65), width=Inches(6.4))
-    add_notes(s, "Speaker: Yasser Walid (2:00-3:00). Explain how BMH skips right-to-left and compare Bytes vs CodePoints shift.")
+    add_text(s, 0.85, 6.55, 10.2, 0.3,
+             "Full names: Nour El-Din Wael Abdelraouf Mohamed  •  Yasser Walid Abdelgawad Elmahdy  •  Ibrahim Abdelsalam Mahmoud  •  Nasr El-Din Ibrahim Elsayed  •  John Asaad Ghabrial",
+             size=8.8, color=MUTED)
+    add_notes(s, "Speaker: Nour El-Din Wael (0:00–1:00). Welcome the instructor, introduce all 5 team members, and state the single-sentence research question.")
 
-    # Slide 4: Pattern Length Crossover (Yasser)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Pattern-Length Effect & Exact Crossover on Arabic", "Yasser Walid", 4)
-    s.shapes.add_picture(str(FIG_DIR / "fig2_pattern_length.png"), Inches(0.5), Inches(1.4), width=Inches(12.3))
-    cap = s.shapes.add_textbox(Inches(0.7), Inches(6.35), Inches(11.9), Inches(0.9))
-    cp = cap.text_frame.paragraphs[0]
-    cp.text = "Key Finding: On Arabic (quran_clean), BMH_CodePoints wins at m=4 (1,440 vs 1,269 MB/s) and m=8 (2,305 vs 1,995 MB/s), then BMH_Bytes crosses over at m=16 (3,322 vs 3,285 MB/s) and m=32 (4,416 vs 3,825 MB/s). On English, BMH_Bytes wins at every length."
-    cp.font.size = Pt(14); cp.font.bold = True; cp.font.color.rgb = NAVY
-    add_notes(s, "Speaker: Yasser Walid (3:00-4:00). Point out the crossover between m=8 and m=16 on Arabic.")
+    # =========================================================================
+    # SLIDE 2 — WHY ARABIC UTF-8 IS DIFFERENT (Nour El-Din Wael, 1:00–2:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "1. Motivation", "Why Arabic UTF-8 Breaks ASCII Assumptions", "Nour El-Din Wael", 2)
 
-    # Slide 5: Aho-Corasick Design (Ibrahim)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Multi-Pattern Search: Aho–Corasick", "Ibrahim Abdelsalam", 5)
-    add_bullets(s, 0.7, 1.5, 5.4, 5.2, [
-        ("One Pass for k Patterns:", "Builds a Trie of all k words + failure links; scans the text once."),
-        ("AC_Bytes (Dense DFA):", "Fixed 256-entry array per state (~1,032 B/state). O(1) lookup, high RAM."),
-        ("AC_CodePoints (Compact Trie):", "Sorted std::vector per state searched via Binary Search (std::lower_bound — Ch. 2!)."),
-        ("At k = 1,000 (quran_clean):", "AC_Bytes = 188.3 MB/s (8.06 MB RAM) vs AC_CodePoints = 80.7 MB/s (149.0 KB RAM — 55.4× less memory!)."),
-    ], font_size=16)
-    s.shapes.add_picture(str(FIG_DIR / "fig4_ac_quran_clean.png"), Inches(6.25), Inches(1.85), width=Inches(6.6))
-    add_notes(s, "Speaker: Ibrahim Abdelsalam (4:00-5:00). Highlight Binary Search from Ch. 2 inside AC_CodePoints and the 55.4x memory saving.")
+    # Left: Byte-layout diagram card
+    add_card(s, 0.6, 1.38, 6.8, 3.05, accent_color=NAVY)
+    add_text(s, 0.88, 1.58, 6.2, 0.35, "Encoding Comparison: English vs. Arabic", size=14.5, bold=True, color=NAVY)
 
-    # Slide 6: Aho-Corasick English Comparison (Ibrahim)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Aho–Corasick Cache Spilling: Arabic vs. English", "Ibrahim Abdelsalam", 6)
-    s.shapes.add_picture(str(FIG_DIR / "fig4_ac_english_sahih.png"), Inches(0.8), Inches(1.45), width=Inches(11.7))
-    cap = s.shapes.add_textbox(Inches(0.8), Inches(6.3), Inches(11.7), Inches(0.8))
-    cp = cap.text_frame.paragraphs[0]
-    cp.text = "As k grows from 10 to 1,000, AC_Bytes drops from ~450 MB/s to 161–206 MB/s because the dense DFA (4.03–8.06 MB) spills out of L2/L3 cache. On Arabic, AC_Bytes needs 2× more RAM than English due to 2-byte UTF-8 states."
-    cp.font.size = Pt(14); cp.font.bold = True; cp.font.color.rgb = NAVY
-    add_notes(s, "Speaker: Ibrahim Abdelsalam (5:00-6:00). Explain L2/L3 cache spilling as k increases.")
+    add_text(s, 0.88, 2.08, 6.2, 0.28, "English ASCII  —  1 byte / char  (diverse byte values)", size=11.5, bold=True, color=MUTED)
+    for i, (ch, hx) in enumerate([("A", "0x41"), ("l", "0x6C"), ("l", "0x6C"), ("a", "0x61"), ("h", "0x68")]):
+        bx = 0.88 + i * 1.18
+        add_rect(s, bx, 2.40, 1.05, 0.62, CANVAS, border_color=BORDER, rounded=True)
+        add_text(s, bx, 2.43, 1.05, 0.3, ch, size=12, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
+        add_text(s, bx, 2.71, 1.05, 0.26, hx, size=10, color=MUTED, font_name=MONO, align=PP_ALIGN.CENTER)
 
-    # Slide 7: Corpora & Experimental Setup (Nasr El-Din)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Experimental Setup & Parallel Corpora", "Nasr El-Din Ibrahim", 7)
-    add_bullets(s, 0.7, 1.5, 11.9, 5.2, [
-        ("Real Parallel Corpora (Tanzil.net):", "Same exact verses eliminate topic/genre bias: quran_clean (6.00 MB tiled), quran_diacritized (7.69 MB tiled), and english_sahih (6.90 MB tiled)."),
-        ("Hardware & Compiler:", "Intel Core i7-8850H @ 2.60 GHz (6C/12T), 31.8 GB RAM, Windows 11 Pro, Clang 22.1.8 (-std=c++20 -O3)."),
-        ("Strong STL Baselines:", "std::string_view::find (STL_find) and C++17 std::boyer_moore_horspool_searcher (STL_BMH)."),
-        ("Strict Timing Protocol:", "No Python timings! File I/O excluded. 100 stratified patterns (m ∈ {4,8,16,32}, seed=42), warm-up + 5 repetitions, reporting Median & IQR."),
-        ("Statistical Testing:", "Two-sided paired Wilcoxon signed-rank test (N = 100 patterns) with exact p-values."),
-    ], font_size=18)
-    add_notes(s, "Speaker: Nasr El-Din Ibrahim (6:00-7:00). Emphasize parallel Tanzil corpora, compiled C++20 -O3, and reproducibility (seed=42).")
+    add_text(s, 0.88, 3.18, 6.2, 0.28, "Arabic UTF-8  —  2 bytes / char  (shared 0xD8 / 0xD9 prefix!)", size=11.5, bold=True, color=AMBER)
+    ar_bytes = [("0xD8", True), ("0xA7", False), ("0xD9", True), ("0x84", False),
+                ("0xD9", True), ("0x84", False), ("0xD9", True), ("0x87", False)]
+    for i, (hx, is_pfx) in enumerate(ar_bytes):
+        bx = 0.88 + i * 0.78
+        bg = AMBER if is_pfx else CANVAS
+        fg = WHITE if is_pfx else NAVY
+        add_rect(s, bx, 3.50, 0.70, 0.58, bg, border_color=AMBER if is_pfx else BORDER, rounded=True)
+        add_text(s, bx, 3.50, 0.70, 0.58, hx, size=10, bold=is_pfx, color=fg, font_name=MONO,
+                 align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # Slide 8: Main Ranking Reversal (Nasr El-Din)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Main Result: The Ranking Flips on Arabic!", "Nasr El-Din Ibrahim", 8)
-    s.shapes.add_picture(str(FIG_DIR / "fig1_throughput_ranking.png"), Inches(0.5), Inches(1.4), width=Inches(8.2))
-    add_bullets(s, 8.85, 1.6, 4.0, 5.2, [
-        ("English:", "BMH_Bytes (1,894) > BMH_CP (1,582 MB/s), p = 3.37e-16."),
-        ("Arabic (clean):", "BMH_CP (2,760) > BMH_Bytes (2,444 MB/s), p = 2.08e-5."),
-        ("KMP Jump:", "KMP_CodePoints beats KMP_Bytes by 4.91× (1,502 vs 306 MB/s, p = 3.90e-18)!"),
-        ("STL_find Collapse:", "Drops from 1,034 MB/s (EN) to 276–311 MB/s (AR) — 9.29× slower than BMH!"),
-    ], font_size=14)
-    add_notes(s, "Speaker: Nasr El-Din Ibrahim (7:00-8:00). Highlight the 4.91x KMP speedup and STL_find collapse.")
+    # Bottom-left bullets card
+    add_card(s, 0.6, 4.65, 6.8, 2.15, accent_color=TEAL)
+    add_text(s, 0.88, 4.82, 6.2, 0.32, "Core Consequence & Verification", size=13.5, bold=True, color=NAVY)
+    add_rich_bullets(s, 0.88, 5.18, 6.2, 1.45, [
+        ("Extreme Skew:", "Byte-level algorithms treat every byte as an independent symbol — violating the uniform-alphabet assumption."),
+        ("Link to Lectures (Ch. 2):", "Naive sliding window directly extends Linear Search from O(n) to O(n·m)."),
+        ("Correctness First:", "100% of overlapping matches verified against std::string::find before timing."),
+    ], size=12, space_after=6)
 
-    # Slide 9: Scaling & Decode Cost (John)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Log–Log Scaling & Decoding Overhead Ablation", "John Asaad", 9)
-    s.shapes.add_picture(str(FIG_DIR / "fig5_scaling_quran_clean.png"), Inches(0.5), Inches(1.5), width=Inches(7.0))
-    add_bullets(s, 7.7, 1.6, 5.1, 5.0, [
-        ("Linear O(n) Verified:", "Log–log plot tracks the theoretical O(n) reference slope up to 12.0 MB."),
-        ("UTF-8 → UTF-32 Cost:", "Decoding 6.00 MB quran_clean takes 15.49 ms (expands to 13.84 MB)."),
-        ("Break-Even Q* (KMP):", "1 query! (Saves 15.63 ms per query.)"),
-        ("Break-Even Q* (BMH):", "~56 queries (saves 0.28 ms per query)."),
-        ("Why STL_find Drops:", "First-byte scan hits 0xD8/0xD9 on 42%–45% of all bytes → constant false matches."),
-    ], font_size=15)
-    add_notes(s, "Speaker: John Asaad (8:00-9:00). Explain O(n) scaling and the decoding break-even point.")
+    # Right: 3 KPI cards
+    add_kpi(s, 7.75, 1.38, 4.98, 1.60, "0.00%", "0xD8 / 0xD9 Share in English",
+            "english_sahih (1.00 bytes/char) — clean ASCII baseline.", accent=SLATE)
+    add_kpi(s, 7.75, 3.22, 4.98, 1.60, "42.33%", "0xD8 / 0xD9 Share in Plain Arabic",
+            "quran_clean (1.74 bytes/char) — over 2 in 5 bytes!", accent=TEAL)
+    add_kpi(s, 7.75, 5.06, 4.98, 1.74, "45.51%", "0xD8 / 0xD9 in Diacritized Arabic",
+            "quran_diacritized (1.84 bytes/char) — nearly HALF of the entire file consists of just two byte values.", accent=AMBER)
+    add_notes(s, "Speaker: Nour El-Din Wael (1:00–2:00). Walk through the byte diagram showing 0xD8/0xD9 repeating on every Arabic letter, and point to the 3 real KPI percentages measured on Tanzil.")
 
-    # Slide 10: Case Studies & Conclusion (John)
-    s = prs.slides.add_slide(blank); set_bg(s, LIGHT_BG)
-    add_header(s, "Concrete Case Studies & Conclusion", "John Asaad", 10)
-    add_bullets(s, 0.7, 1.5, 11.9, 3.6, [
-        ("Case 1 — 'Allah' (AR vs EN):", "AR (4 cp / 8 B): BMH_CP 1,554 > BMH_B 1,382 > KMP_B 295 MB/s. EN (5 B): BMH_B 1,161 > BMH_CP 1,075; KMP_B jumps to 845 MB/s."),
-        ("Case 2 — Basmala (22 cp / 41 B):", "Both BMH variants exceed 3 GB/s (3,335 & 3,019 MB/s); KMP_Bytes stays at 341 MB/s."),
-        ("Case 3 — Absent Phrase (15 cp):", "BMH_Bytes reaches 3,439 MB/s (memory bandwidth dominates with 0 matches)."),
-        ("Case 4 — Unicode Diacritic Ordering:", "Hand-typed 'Ar-Raheem' gave 0 matches due to shadda+fatha ordering → NFC normalization or stripping is essential!"),
-    ], font_size=16)
+    # =========================================================================
+    # SLIDE 3 — SINGLE-PATTERN ALGORITHMS (Yasser Walid, 2:00–3:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "2. Algorithms", "Single-Pattern Matchers: Naive, KMP & BMH", "Yasser Walid", 3)
 
-    ans = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.7), Inches(5.3), Inches(11.9), Inches(1.4))
-    ans.fill.solid(); ans.fill.fore_color.rgb = NAVY; ans.line.color.rgb = TEAL
-    atf = ans.text_frame; atf.word_wrap = True; atf.margin_left = Inches(0.35); atf.margin_top = Inches(0.22)
-    ap = atf.paragraphs[0]
-    ap.text = "Conclusion (Answer to RQ): YES — Arabic UTF-8 flips the bytes-vs-code-points ranking for BMH, degrades std::string::find and KMP_Bytes sharply due to 0xD8/0xD9 skew, and gives code-point Aho–Corasick a >50× RAM advantage.  Thank you — Questions?"
-    ap.font.size = Pt(16); ap.font.bold = True; ap.font.color.rgb = WHITE
-    add_notes(s, "Speaker: John Asaad (9:00-10:00). Walk through the 4 case studies, answer the RQ directly, and invite Q&A.")
+    alg_cards = [
+        ("Naive (Baseline)", "O(n·m) worst", SLATE, [
+            "Slides pattern 1 position at a time (Ch. 2 Linear Search).",
+            "Compares left-to-right; O(1) extra memory.",
+            "Serves as textbook baseline & correctness anchor.",
+        ]),
+        ("KMP", "O(n + m) worst", BLUE, [
+            "Precomputes lps (prefix-suffix) array in O(m).",
+            "Text pointer never moves backward on mismatch.",
+            "Implemented for both char (UTF-8) and char32_t (UTF-32).",
+        ]),
+        ("Boyer–Moore–Horspool", "Sublinear avg", TEAL, [
+            "Compares right-to-left; jumps via bad-character table.",
+            "BMH_Bytes: 256-entry array (2 KB).",
+            "BMH_CodePoints: 2,048-entry table (16 KB, full Arabic block).",
+        ]),
+    ]
+    cw = 3.85
+    for i, (t, badge, col, pts) in enumerate(alg_cards):
+        cx = 0.6 + i * (cw + 0.29)
+        add_card(s, cx, 1.38, cw, 2.25, accent_color=col)
+        add_text(s, cx + 0.22, 1.56, 2.35, 0.35, t, size=14.5, bold=True, color=NAVY)
+        b = add_rect(s, cx + cw - 1.32, 1.56, 1.12, 0.30, col, rounded=True)
+        b.adjustments[0] = 0.45
+        add_text(s, cx + cw - 1.32, 1.56, 1.12, 0.30, badge, size=9, bold=True, color=WHITE,
+                 align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        add_rich_bullets(s, cx + 0.22, 2.02, cw - 0.42, 1.48, pts, size=11.5, space_after=6)
+
+    # Bottom: BMH shift figure + short takeaway card
+    add_framed_picture(s, FIG_DIR / "fig3_bmh_shift.png", 0.6, 3.84, 7.6, 2.98,
+                       "Median BMH average shift step: bytes/shift (Bytes) vs. code points/shift (CodePoints).")
+    add_card(s, 8.45, 3.84, 4.28, 2.98, accent_color=AMBER, top_bar=False)
+    add_text(s, 8.72, 4.06, 3.8, 0.35, "Shift-Length Insight", size=14, bold=True, color=NAVY)
+    add_rich_bullets(s, 8.72, 4.50, 3.8, 2.1, [
+        ("English:", "Identical shift (8.03 B vs 8.03 cp), while UTF-32 adds 4× memory traffic."),
+        ("Arabic:", "8.12 cp ≈ 14.1 effective bytes vs only 11.53 B for BMH_Bytes!"),
+        ("Why:", "0xD8/0xD9 collides inside the shift table, shrinking byte-level jumps."),
+    ], size=12, space_after=10)
+    add_notes(s, "Speaker: Yasser Walid (2:00–3:00). Contrast Naive, KMP, and BMH. Explain why 8.12 code points on Arabic equals ~14.1 bytes (since 1.74 B/char), beating BMH_Bytes' 11.53 B shift.")
+
+    # =========================================================================
+    # SLIDE 4 — PATTERN-LENGTH CROSSOVER (Yasser Walid, 3:00–4:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "2. Algorithms  •  Ablation", "Pattern-Length Effect & Exact Crossover on Arabic", "Yasser Walid", 4)
+
+    add_framed_picture(s, FIG_DIR / "fig2_pattern_length.png", 0.6, 1.38, 12.13, 4.28,
+                       "Median throughput (MB/s) vs. pattern length m ∈ {4, 8, 16, 32} code points (25 patterns per length).")
+
+    # 4 mini-crossover strip cards
+    steps = [
+        ("m = 4 chars", "CP Wins", "1,439.9 vs 1,268.5 MB/s", TEAL),
+        ("m = 8 chars", "CP Wins", "2,304.6 vs 1,995.3 MB/s", TEAL),
+        ("m = 16 chars", "Crossover → Bytes", "3,322.1 vs 3,285.0 MB/s", AMBER),
+        ("m = 32 chars", "Bytes Wins", "4,416.2 vs 3,825.1 MB/s", NAVY),
+    ]
+    sw = 2.86
+    for i, (ml, win, nums, col) in enumerate(steps):
+        sx = 0.6 + i * (sw + 0.23)
+        add_card(s, sx, 5.84, sw, 0.98, accent_color=col)
+        add_text(s, sx + 0.16, 5.96, sw - 0.32, 0.26, f"Arabic (quran_clean)  •  {ml}", size=9.5, color=MUTED)
+        add_text(s, sx + 0.16, 6.20, sw - 0.32, 0.30, win, size=13.5, bold=True, color=col)
+        add_text(s, sx + 0.16, 6.48, sw - 0.32, 0.24, nums, size=10, color=BODY)
+    add_notes(s, "Speaker: Yasser Walid (3:00–4:00). Show the crossover between m=8 and m=16 on Arabic: short patterns favor CodePoints, long patterns favor Bytes due to memory bandwidth. On English, Bytes wins everywhere.")
+
+    # =========================================================================
+    # SLIDE 5 — AHO-CORASICK DESIGN (Ibrahim Abdelsalam, 4:00–5:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "3. Multi-Pattern", "Aho–Corasick: Speed vs. Memory Trade-Off", "Ibrahim Abdelsalam", 5)
+
+    add_card(s, 0.6, 1.38, 4.9, 1.72, accent_color=NAVY, top_bar=False)
+    add_text(s, 0.86, 1.54, 4.4, 0.32, "AC_Bytes  (Dense 256 DFA)", size=14, bold=True, color=NAVY)
+    add_rich_bullets(s, 0.86, 1.90, 4.4, 1.05, [
+        ("Structure:", "Fixed 256-entry uint32_t array per state (~1,032 B/state)."),
+        ("Lookup:", "O(1) per byte — fast when automaton fits in cache."),
+        ("At k = 1,000:", "188.3 MB/s  •  8.06 MB RAM."),
+    ], size=11.5, space_after=4)
+
+    add_card(s, 0.6, 3.28, 4.9, 1.78, accent_color=TEAL, top_bar=False)
+    add_text(s, 0.86, 3.44, 4.4, 0.32, "AC_CodePoints  (Compact Trie)", size=14, bold=True, color=TEAL_DK)
+    add_rich_bullets(s, 0.86, 3.80, 4.4, 1.12, [
+        ("Structure:", "Sorted std::vector of populated edges only."),
+        ("Lookup (Ch. 2):", "Binary Search (std::lower_bound) — O(log d)."),
+        ("At k = 1,000:", "80.7 MB/s  •  149.0 KB RAM."),
+    ], size=11.5, space_after=4)
+
+    # Big savings banner
+    add_rect(s, 0.6, 5.26, 4.9, 1.54, TEAL, rounded=True)
+    add_text(s, 0.85, 5.42, 4.4, 0.56, "55.4× Less RAM", size=28, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
+    add_text(s, 0.85, 6.00, 4.4, 0.62,
+             "On quran_clean (k = 1,000): 149.0 KB vs 8.06 MB\n(51.3× less RAM on diacritized Arabic, only 1.55× slower)",
+             size=11, color=TEAL_LT, align=PP_ALIGN.CENTER)
+
+    add_framed_picture(s, FIG_DIR / "fig4_ac_quran_clean.png", 5.75, 1.38, 6.98, 5.42,
+                       "Aho–Corasick throughput (left) and automaton RAM (right) on quran_clean for k ∈ {10..1,000}.")
+    add_notes(s, "Speaker: Ibrahim Abdelsalam (4:00–5:00). Emphasize that AC scans the text ONCE for k patterns, and AC_CodePoints uses Binary Search from Chapter 2 to achieve 55.4x memory savings.")
+
+    # =========================================================================
+    # SLIDE 6 — AHO-CORASICK CACHE SPILLING (Ibrahim Abdelsalam, 5:00–6:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "3. Multi-Pattern  •  Control", "Cache Spilling: Arabic vs. English Aho–Corasick", "Ibrahim Abdelsalam", 6)
+
+    add_framed_picture(s, FIG_DIR / "fig4_ac_english_sahih.png", 0.6, 1.38, 12.13, 4.18,
+                       "English control (english_sahih): throughput & automaton memory as dictionary size k scales to 1,000.")
+
+    # Compact comparison table at bottom
+    style_table(
+        s, 0.6, 5.72, 12.13, 1.12,
+        ["Corpus", "k = 10  (AC_Bytes)", "k = 100  (AC_Bytes)", "k = 1,000  (AC_Bytes)", "k = 1,000  (AC_CodePoints)"],
+        [
+            ["english_sahih (EN)", "449.0 MB/s  (32.2 KB)", "389.1 MB/s  (516 KB)", "206.2 MB/s  (4.03 MB)", "51.4 MB/s  (155 KB)"],
+            ["quran_clean (AR)", "449.3 MB/s  (64.5 KB)", "391.8 MB/s  (516 KB)", ("188.3 MB/s  (8.06 MB)", AMBER), ("80.7 MB/s  (149 KB)", TEAL_DK)],
+            ["quran_diacritized (AR)", "451.3 MB/s  (129 KB)", "352.0 MB/s  (1.01 MB)", ("161.3 MB/s  (8.06 MB)", ROSE), ("104.2 MB/s  (161 KB)", TEAL_DK)],
+        ],
+        col_widths=[2.5, 2.35, 2.35, 2.46, 2.47],
+        aligns=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.CENTER],
+        font_size=10.5,
+    )
+    add_notes(s, "Speaker: Ibrahim Abdelsalam (5:00–6:00). Note that AC_Bytes drops from ~450 MB/s (fits in L2 cache) to 161–206 MB/s as the 4–8 MB DFA spills out of L2/L3 cache. Arabic uses 2x more DFA RAM than English.")
+
+    # =========================================================================
+    # SLIDE 7 — EXPERIMENTAL SETUP (Nasr El-Din Ibrahim, 6:00–7:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "4. Methodology", "Experimental Setup & Parallel Tanzil Corpora", "Nasr El-Din Ibrahim", 7)
+
+    add_text(s, 0.6, 1.38, 6.8, 0.34, "Verse-Parallel Benchmark Corpora (Tanzil.net)", size=14.5, bold=True, color=NAVY)
+    style_table(
+        s, 0.6, 1.78, 7.05, 2.15,
+        ["Corpus", "Base Bytes", "B / Char", "Bench Size", "0xD8/0xD9"],
+        [
+            ["quran_clean (AR)", "780,062", "1.74", "6.00 MB (×8)", ("42.33%", TEAL_DK)],
+            ["quran_diacritized (AR)", "1,336,982", "1.84", "7.69 MB (×6)", ("45.51%", AMBER)],
+            ["english_sahih (EN)", "897,723", "1.00", "6.90 MB (×8)", "0.00%"],
+        ],
+        col_widths=[2.15, 1.15, 0.95, 1.5, 1.3],
+        aligns=[PP_ALIGN.LEFT, PP_ALIGN.RIGHT, PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.RIGHT],
+        font_size=11,
+    )
+
+    add_card(s, 0.6, 4.18, 7.05, 2.62, accent_color=TEAL)
+    add_text(s, 0.86, 4.36, 6.5, 0.32, "Why Parallel Corpora?", size=13.5, bold=True, color=NAVY)
+    add_rich_bullets(s, 0.86, 4.72, 6.5, 1.9, [
+        ("Zero Topic Bias:", "Exact same verses in plain Arabic, diacritized Arabic, and English Sahih International."),
+        ("Controlled Diacritics Ablation:", "Isolates the impact of Arabic tashkeel (1.74 → 1.84 B/char, +71% file size)."),
+        ("Stratified Queries:", "100 patterns per corpus (25 each for m ∈ {4, 8, 16, 32}) + top 1,000 words, fixed seed = 42."),
+    ], size=12, space_after=8)
+
+    specs = [
+        ("Hardware & OS", "Intel Core i7-8850H @ 2.60 GHz (6C/12T)\n31.8 GB RAM  •  Windows 11 Pro (10.0.26300)", NAVY),
+        ("Compiler & Flags", "Clang 22.1.8 (x86_64-unknown-windows-gnu)\nC++20 with -O3 (no Python timings!)", TEAL),
+        ("Strong STL Baselines", "std::string_view::find (STL_find)\nstd::boyer_moore_horspool_searcher (STL_BMH)", BLUE),
+        ("Timing & Statistics", "I/O excluded  •  Warm-up + 5 repetitions\nMedian & IQR  •  Wilcoxon signed-rank (N = 100)", AMBER),
+    ]
+    for i, (st, sb, col) in enumerate(specs):
+        add_card(s, 7.95, 1.38 + i * 1.38, 4.78, 1.20, accent_color=col, top_bar=False)
+        add_text(s, 8.22, 1.50 + i * 1.38, 4.3, 0.28, st, size=12.5, bold=True, color=NAVY)
+        add_text(s, 8.22, 1.80 + i * 1.38, 4.3, 0.68, sb, size=11, color=BODY)
+    add_notes(s, "Speaker: Nasr El-Din Ibrahim (6:00–7:00). Emphasize parallel Tanzil corpora, exact pinned hardware/compiler, no Python timings, and fixed seed=42 for reproducibility.")
+
+    # =========================================================================
+    # SLIDE 8 — MAIN RESULT: RANKING REVERSAL (Nasr El-Din Ibrahim, 7:00–8:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "5. Results", "Main Finding: Algorithm Rankings Flip on Arabic!", "Nasr El-Din Ibrahim", 8)
+
+    add_framed_picture(s, FIG_DIR / "fig1_throughput_ranking.png", 0.6, 1.38, 8.15, 5.42,
+                       "Single-pattern median throughput (UTF-8 MB/s, N = 100 patterns, error bars = IQR/2).")
+
+    add_kpi(s, 8.98, 1.38, 3.75, 1.22, "0.84×", "English: Bytes Beat CP",
+            "1,893.7 vs 1,582.1 MB/s (p = 3.37e-16)", accent=SLATE)
+    add_kpi(s, 8.98, 2.78, 3.75, 1.22, "1.13×", "Arabic: CP Beats Bytes",
+            "2,759.7 vs 2,443.8 MB/s (p = 2.08e-5)", accent=TEAL)
+    add_kpi(s, 8.98, 4.18, 3.75, 1.22, "4.91×", "KMP CodePoints Speedup",
+            "1,502.1 vs 305.7 MB/s (p = 3.90e-18)", accent=BLUE)
+    add_kpi(s, 8.98, 5.58, 3.75, 1.22, "9.29×", "STL_find Collapse (AR)",
+            "Drops to 275.7 MB/s vs BMH 2,560.1", accent=ROSE)
+    add_notes(s, "Speaker: Nasr El-Din Ibrahim (7:00–8:00). Point out the ranking flip between English and Arabic, the 4.91x KMP jump, and STL_find collapsing from 1,034 MB/s to 276–311 MB/s.")
+
+    # =========================================================================
+    # SLIDE 9 — SCALING & DECODE COST (John Asaad, 8:00–9:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "5. Results  •  Scaling", "Log–Log Scaling & Decoding Overhead Ablation", "John Asaad", 9)
+
+    add_framed_picture(s, FIG_DIR / "fig5_scaling_quran_clean.png", 0.6, 1.38, 6.75, 5.42,
+                       "Log–log scaling on quran_clean (up to 12.0 MB) matching theoretical O(n) slope.")
+
+    add_text(s, 7.6, 1.38, 5.13, 0.34, "UTF-8 → UTF-32 Decoding Break-Even (Q*)", size=14, bold=True, color=NAVY)
+    style_table(
+        s, 7.6, 1.78, 5.13, 2.05,
+        ["Corpus", "Decode", "Q* (BMH)", "Q* (KMP)"],
+        [
+            ["quran_clean (6 MB)", "15.49 ms", "56 queries", ("1 query", TEAL_DK)],
+            ["quran_diac (7.7 MB)", "16.32 ms", "57 queries", ("1 query", TEAL_DK)],
+            ["english_sahih", "19.98 ms", ("Never", ROSE), "8 queries"],
+        ],
+        col_widths=[1.78, 1.05, 1.15, 1.15],
+        aligns=[PP_ALIGN.LEFT, PP_ALIGN.RIGHT, PP_ALIGN.CENTER, PP_ALIGN.CENTER],
+        font_size=10.5,
+    )
+
+    add_card(s, 7.6, 4.08, 5.13, 2.72, accent_color=NAVY)
+    add_text(s, 7.86, 4.26, 4.6, 0.32, "Why Does STL_find Collapse?", size=13.5, bold=True, color=NAVY)
+    add_rich_bullets(s, 7.86, 4.62, 4.6, 2.0, [
+        ("First-Byte Scan:", "libc++ std::string::find scans for pat[0] (0xD8 or 0xD9) first."),
+        ("42–45% False Hits:", "Matches nearly every Arabic letter → unpredictable branch mispredictions."),
+        ("Theory vs. Practice:", "Naive_Bytes slightly beats KMP_Bytes on all 3 corpora (0.84–0.97×) because mismatches happen early."),
+    ], size=11.5, space_after=8)
+    add_notes(s, "Speaker: John Asaad (8:00–9:00). Confirm linear O(n) scaling on log-log plot. Explain decoding break-even: 1 query for KMP (saves 15.63 ms/query), ~56 queries for BMH.")
+
+    # =========================================================================
+    # SLIDE 10 — CASE STUDIES & CONCLUSION (John Asaad, 9:00–10:00)
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    add_chrome(s, "6. Analysis & Conclusion", "Concrete Case Studies & Key Takeaways", "John Asaad", 10)
+
+    cases = [
+        ("Case 1  •  Frequent Word “Allah”", TEAL,
+         "Arabic (4 cp / 8 B, 21,336 hits): BMH_CP 1,554 > BMH_B 1,382 > KMP_B 295 MB/s.\nEnglish (5 B, 23,784 hits): BMH_B 1,161 > BMH_CP 1,075; KMP_B jumps to 845 MB/s (~3× faster!)."),
+        ("Case 2  •  Long Plain Phrase (Basmala)", BLUE,
+         "Arabic (22 cp / 41 B, 912 hits): Both BMH variants exceed 3 GB/s (3,335 & 3,019 MB/s, only 335K comparisons vs 7.64M for KMP_Bytes at 341 MB/s)."),
+        ("Case 3  •  Absent Phrase (0 Matches)", SLATE,
+         "Arabic (15 cp / 29 B, 0 hits): BMH_Bytes reaches 3,439 MB/s (avg shift 13.22 B), slightly beating BMH_CP (3,333 MB/s) — memory bandwidth dominates."),
+        ("Case 4  •  Unicode Diacritic Pitfall", ROSE,
+         "Hand-typed “Ar-Raheem” returned 0 matches on quran_diacritized due to shadda+fatha ordering! Real Arabic search requires NFC normalization or stripping."),
+    ]
+    for i, (ct, col, cb) in enumerate(cases):
+        row, col_i = divmod(i, 2)
+        cx = 0.6 + col_i * 6.22
+        cy = 1.38 + row * 1.72
+        add_card(s, cx, cy, 5.91, 1.50, accent_color=col, top_bar=False)
+        add_text(s, cx + 0.24, cy + 0.16, 5.45, 0.30, ct, size=13, bold=True, color=col)
+        add_text(s, cx + 0.24, cy + 0.50, 5.45, 0.88, cb, size=11.5, color=BODY)
+
+    # Bottom Conclusion banner
+    add_rect(s, 0.6, 5.02, 12.13, 1.78, NAVY, rounded=True)
+    add_rect(s, 0.6, 5.02, 0.12, 1.78, TEAL)
+    add_text(s, 0.96, 5.18, 11.4, 0.28, "CONCLUSION  •  ANSWER TO RESEARCH QUESTION",
+             size=10, bold=True, color=RGBColor(45, 212, 191))
+    add_text(s, 0.96, 5.48, 11.4, 0.78,
+             "YES — Arabic UTF-8 flips the bytes-vs-code-points ranking for BMH (with a crossover at m = 8–16), severely degrades std::string::find and KMP_Bytes due to 0xD8/0xD9 skew, and gives compact code-point Aho–Corasick a >50× RAM advantage.",
+             size=14, bold=True, color=WHITE)
+    add_text(s, 0.96, 6.32, 11.4, 0.30,
+             "Thank you for listening!   •   Questions & Discussion   •   github.com/nour714/Algorithms_Project",
+             size=11, color=RGBColor(148, 163, 184))
+    add_notes(s, "Speaker: John Asaad (9:00–10:00). Summarize the 4 real case studies, give a crisp YES answer to the RQ, and open the floor for the 5-minute Q&A.")
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(OUT_PATH))
-    print(f"Saved {OUT_PATH} ({len(prs.slides)} slides)")
+
+    # Automated bounds verification (ensure zero shapes overflow the 16:9 canvas)
+    overflows = 0
+    for si, sl in enumerate(prs.slides, 1):
+        for sh in sl.shapes:
+            r = (sh.left + sh.width) / 914400
+            b = (sh.top + sh.height) / 914400
+            if r > SLIDE_W + 0.02 or b > SLIDE_H + 0.02:
+                print(f"WARNING overflow on slide {si}: right={r:.2f}, bottom={b:.2f}")
+                overflows += 1
+    print(f"Saved {OUT_PATH} ({len(prs.slides)} slides, {OUT_PATH.stat().st_size/1024:.1f} KB, overflows={overflows})")
 
 
 if __name__ == "__main__":
