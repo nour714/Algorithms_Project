@@ -7,7 +7,7 @@
 
 ## Key Results
 
-Because Arabic UTF-8 encodes each letter and diacritic as two bytes starting with `0xD8` or `0xD9` (**42.33%** of plain Arabic, **45.51%** of diacritized Arabic, **0.00%** of English), algorithm rankings reverse relative to English (median throughput across 100 stratified patterns, $m \in \{4,8,16,32\}$, 5 repetitions after warm-up, `seed=42`):
+Because Arabic UTF-8 encodes each letter and diacritic as two bytes starting with `0xD8` or `0xD9` (**42.33%** of plain Arabic, **45.51%** of diacritized Arabic, **0.00%** of English), algorithm rankings reverse relative to English (median throughput across 100 stratified patterns, m ∈ {4, 8, 16, 32}, 5 repetitions after warm-up, `seed=42`):
 
 | Corpus | `STL_BMH` | `BMH_Bytes` | `BMH_CodePoints` | `KMP_Bytes` | `KMP_CodePoints` | `STL_find` | `Naive_Bytes` |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -17,8 +17,8 @@ Because Arabic UTF-8 encodes each letter and diacritic as two bytes starting wit
 
 *All values in UTF-8 MB/s. Best per corpus in **bold**.*
 
-* **Ranking reversal:** On English, `BMH_Bytes` beats `BMH_CodePoints` (0.84×, $p = 3.37 \times 10^{-16}$). On plain Arabic, `BMH_CodePoints` beats `BMH_Bytes` (1.13×, $p = 2.08 \times 10^{-5}$), `KMP_CodePoints` beats `KMP_Bytes` by **4.91×** ($p = 3.90 \times 10^{-18}$), and `STL_find` drops from 1,033.7 to 310.9 MB/s (275.7 MB/s with diacritics).
-* **Aho–Corasick ($k = 1{,}000$, `quran_clean`):** `AC_Bytes` achieves **188.3 MB/s** using **8.06 MB** RAM, while `AC_CodePoints` achieves **80.7 MB/s** using **149.0 KB** RAM (**55.4× less memory**).
+* **Ranking reversal:** On English, `BMH_Bytes` beats `BMH_CodePoints` (0.84×, p = 3.37 × 10⁻¹⁶). On plain Arabic, `BMH_CodePoints` beats `BMH_Bytes` (1.13×, p = 2.08 × 10⁻⁵), `KMP_CodePoints` beats `KMP_Bytes` by **4.91×** (p = 3.90 × 10⁻¹⁸), and `STL_find` drops from 1,033.7 to 310.9 MB/s (275.7 MB/s with diacritics).
+* **Aho–Corasick (k = 1,000, `quran_clean`):** `AC_Bytes` achieves **188.3 MB/s** using **8.06 MB** RAM, while `AC_CodePoints` achieves **80.7 MB/s** using **149.0 KB** RAM (**55.4× less memory**).
 
 ![Single-pattern throughput ranking](results/figures/fig1_throughput_ranking.png)
 

@@ -19,17 +19,17 @@ BASE_CSS = """
   margin: 20mm 20mm 20mm 20mm;
   @bottom-center {
     content: counter(page);
-    font-family: "Georgia", "Times New Roman", serif;
-    font-size: 9pt;
-    color: #475569;
+    font-family: "Times New Roman", "Cambria", Georgia, serif;
+    font-size: 9.5pt;
+    color: #334155;
   }
 }
 * { box-sizing: border-box; }
 body {
-  font-family: "Georgia", "Cambria", "Times New Roman", serif;
-  font-size: 9.8pt;
+  font-family: "Times New Roman", "Cambria", "Liberation Serif", serif;
+  font-size: 10.5pt;
   line-height: 1.42;
-  color: #111827;
+  color: #111111;
   margin: 0;
   text-align: justify;
   hyphens: auto;
@@ -56,19 +56,21 @@ h1.doc-title {
   border-bottom: 1.2pt solid #0f172a;
 }
 h2 {
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  font-size: 11.2pt;
-  color: #0f172a;
-  margin: 11pt 0 4pt 0;
-  border-bottom: 0.6pt solid #cbd5e1;
+  font-family: "Cambria", "Times New Roman", serif;
+  font-size: 12pt;
+  font-weight: 700;
+  color: #000000;
+  margin: 12pt 0 4pt 0;
+  border-bottom: 0.6pt solid #94a3b8;
   padding-bottom: 1.5pt;
   page-break-after: avoid;
 }
 h3 {
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10pt;
-  color: #1e293b;
-  margin: 8pt 0 3pt 0;
+  font-family: "Cambria", "Times New Roman", serif;
+  font-size: 10.8pt;
+  font-weight: 700;
+  color: #111111;
+  margin: 9pt 0 3pt 0;
   page-break-after: avoid;
 }
 p { margin: 0 0 5.5pt 0; }
@@ -76,10 +78,9 @@ ul, ol { margin: 2pt 0 6pt 18pt; padding: 0; }
 li { margin-bottom: 2.5pt; }
 code {
   font-family: "Consolas", "Courier New", monospace;
-  font-size: 8.6pt;
-  background: #f1f5f9;
-  padding: 0.5pt 2.5pt;
-  border-radius: 2pt;
+  font-size: 8.8pt;
+  background: transparent;
+  padding: 0;
 }
 table {
   width: 100%;
@@ -94,12 +95,12 @@ th, td {
   border-bottom: 0.4pt solid #cbd5e1;
 }
 th {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Cambria", "Times New Roman", serif;
   font-weight: 700;
   background: #f8fafc;
-  border-top: 1.2pt solid #0f172a;
-  border-bottom: 0.9pt solid #0f172a;
-  color: #0f172a;
+  border-top: 1.2pt solid #000000;
+  border-bottom: 0.8pt solid #000000;
+  color: #000000;
 }
 tr:last-child td { border-bottom: 1.2pt solid #0f172a; }
 tr.group td {
@@ -138,28 +139,29 @@ LIPICS_EXTRA_CSS = """
   margin: 23mm 25mm 23mm 25mm;
   @top-left {
     content: "Mohamed, Elmahdy, Mahmoud, Elsayed, and Ghabrial";
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 8pt;
-    color: #475569;
+    font-family: "Times New Roman", "Cambria", serif;
+    font-size: 8.5pt;
+    font-style: italic;
+    color: #334155;
   }
   @top-right {
     content: "Bytes vs. Code Points in Arabic UTF-8";
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 8pt;
-    color: #475569;
+    font-family: "Times New Roman", "Cambria", serif;
+    font-size: 8.5pt;
+    font-style: italic;
+    color: #334155;
   }
   @bottom-right {
     content: "Page " counter(page) " of " counter(pages);
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 8.5pt;
-    font-weight: 600;
-    color: #0f172a;
+    font-family: "Times New Roman", "Cambria", serif;
+    font-size: 8.8pt;
+    color: #111111;
   }
   @bottom-left {
-    content: "Algorithms Course Project — LIPIcs-v2021 Style";
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 7.8pt;
-    color: #64748b;
+    content: "Algorithms Course Project — LIPIcs Style";
+    font-family: "Times New Roman", "Cambria", serif;
+    font-size: 8pt;
+    color: #475569;
   }
   @bottom-center { content: none; }
 }
@@ -168,21 +170,22 @@ LIPICS_EXTRA_CSS = """
   @top-right { content: none; }
 }
 body {
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  font-size: 10pt;
-  line-height: 1.48;
+  font-family: "Times New Roman", "Cambria", "Liberation Serif", serif;
+  font-size: 10.6pt;
+  line-height: 1.44;
+  color: #111111;
 }
 .lipics-banner {
-  border-top: 4pt solid #facc15;
+  border-top: 3pt solid #0f172a;
   padding-top: 10pt;
   margin-bottom: 10pt;
 }
 .lipics-title {
-  font-family: "Segoe UI", Arial, sans-serif;
-  font-size: 19pt;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #0f172a;
+  font-family: "Cambria", "Times New Roman", serif;
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1.24;
+  color: #000000;
   text-align: left;
   margin: 0 0 10pt 0;
 }
