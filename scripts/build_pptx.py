@@ -339,7 +339,7 @@ def build():
 
     # Clean bottom metadata line
     add_text(s, 0.6, 6.92, 12.13, 0.32,
-             "Department of Computer Science   •   Experimental Algorithmics   •   github.com/nour714/Algorithms_Project",
+             "Experimental Algorithmics   •   https://github.com/nour714/Algorithms_Project",
              size=9.5, color=RGBColor(148, 163, 184), align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
     add_notes(s, "Speaker: Nour El-Din Wael (0:00–1:00). Welcome the instructor, introduce all 5 team members, and state the single-sentence research question.")
 

@@ -268,7 +268,7 @@ PROPOSAL_HTML = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><style>{BASE_CSS}</style></head><body>
 <h1 class="doc-title">Bytes vs. Code Points in Arabic UTF-8:<br>An Experimental Study of Exact String Matching Algorithms</h1>
 <div class="authors">Nour El-Din Wael Abdelraouf Mohamed &bull; Yasser Walid Abdelgawad Elmahdy &bull; Ibrahim Abdelsalam Mahmoud<br>Nasr El-Din Ibrahim Elsayed &bull; John Asaad Ghabrial</div>
-<div class="subtitle">Algorithms Course Project Proposal (Week 2) &mdash; Topic #15: Exact String Matching on Arabic</div>
+<div class="subtitle">Algorithms Course Project Proposal &mdash; Topic #15: Exact String Matching on Arabic<br>Repository: <a href="https://github.com/nour714/Algorithms_Project" style="color:#0d9488; text-decoration:none;">https://github.com/nour714/Algorithms_Project</a></div>
 
 <h2>1. Research Question and Hypotheses</h2>
 <div class="callout"><strong>Research Question:</strong> Do KMP, Boyer&ndash;Moore&ndash;Horspool, and Aho&ndash;Corasick rank differently on Arabic UTF-8 text than on English, and does operating on raw UTF-8 bytes versus decoded Unicode code points change their throughput and memory trade-offs?</div>
@@ -332,7 +332,7 @@ PROGRESS_HTML = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><style>{BASE_CSS}</style></head><body>
 <h1 class="doc-title">Progress Report (Week 5):<br>Exact String Matching on Arabic UTF-8</h1>
 <div class="authors">Nour El-Din Wael Abdelraouf Mohamed &bull; Yasser Walid Abdelgawad Elmahdy &bull; Ibrahim Abdelsalam Mahmoud<br>Nasr El-Din Ibrahim Elsayed &bull; John Asaad Ghabrial</div>
-<div class="subtitle">Algorithms Course Project &mdash; Topic #15: Exact String Matching on Arabic</div>
+<div class="subtitle">Algorithms Course Project Progress Report &mdash; Topic #15: Exact String Matching on Arabic<br>Repository: <a href="https://github.com/nour714/Algorithms_Project" style="color:#0d9488; text-decoration:none;">https://github.com/nour714/Algorithms_Project</a></div>
 
 <h2>1. Working Implementations and Correctness Verification</h2>
 <p>All planned algorithms are implemented in C++20 (<code>include/</code>), compiled with <strong>Clang 22.1.8</strong> (<code>-std=c++20 -O3</code>, <code>x86_64-unknown-windows-gnu</code>), and verified against <code>std::string_view::find</code> as an exact oracle before timing (<code>src/test_correctness.cpp</code>).</p>
@@ -398,7 +398,7 @@ FINAL_PAPER_HTML = f"""<!DOCTYPE html>
     <span class="author-item">Nasr El-Din Ibrahim Elsayed</span>
     <span class="author-item">John Asaad Ghabrial</span>
   </div>
-  <div class="lipics-affil">Department of Computer Science</div>
+  <div class="lipics-affil"><strong>Repository:</strong> <a href="https://github.com/nour714/Algorithms_Project" style="color:#0d9488; text-decoration:none;">https://github.com/nour714/Algorithms_Project</a></div>
 </div>
 
 <div class="abstract-box">
