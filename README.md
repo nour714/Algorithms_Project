@@ -6,7 +6,7 @@
 ---
 
 ## Key Results
-
+ 
 Because Arabic UTF-8 encodes each letter and diacritic as two bytes starting with `0xD8` or `0xD9` (**42.33%** of plain Arabic, **45.51%** of diacritized Arabic, **0.00%** of English), algorithm rankings reverse relative to English (median throughput across 100 stratified patterns, m ∈ {4, 8, 16, 32}, 5 repetitions after warm-up, `seed=42`):
 
 | Corpus | `STL_BMH` | `BMH_Bytes` | `BMH_CodePoints` | `KMP_Bytes` | `KMP_CodePoints` | `STL_find` | `Naive_Bytes` |
