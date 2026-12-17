@@ -4,7 +4,7 @@
 **Research Question:** *Do KMP, Boyer–Moore–Horspool, and Aho–Corasick rank differently on Arabic UTF-8 text than on English, and does operating on raw UTF-8 bytes versus decoded Unicode code points matter?*
 
 ---
-
+ 
 ## Key Results
  
 Because Arabic UTF-8 encodes each letter and diacritic as two bytes starting with `0xD8` or `0xD9` (**42.33%** of plain Arabic, **45.51%** of diacritized Arabic, **0.00%** of English), algorithm rankings reverse relative to English (median throughput across 100 stratified patterns, m ∈ {4, 8, 16, 32}, 5 repetitions after warm-up, `seed=42`):
