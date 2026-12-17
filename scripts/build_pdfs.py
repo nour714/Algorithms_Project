@@ -160,8 +160,8 @@ LIPICS_EXTRA_CSS = """
 }
 body {
   font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
-  font-size: 9.4pt;
-  line-height: 1.48;
+  font-size: 9.2pt;
+  line-height: 1.42;
   color: #1e293b;
 }
 .lipics-banner {
