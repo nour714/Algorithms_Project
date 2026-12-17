@@ -14,22 +14,23 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 FIG_DIR = (ROOT / "results" / "figures").resolve().as_uri()
 
 BASE_CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
 @page {
   size: A4 portrait;
-  margin: 20mm 20mm 20mm 20mm;
+  margin: 19mm 19mm 19mm 19mm;
   @bottom-center {
     content: counter(page);
-    font-family: "Times New Roman", "Cambria", Georgia, serif;
-    font-size: 9.5pt;
-    color: #334155;
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #475569;
   }
 }
 * { box-sizing: border-box; }
 body {
-  font-family: "Times New Roman", "Cambria", "Liberation Serif", serif;
-  font-size: 10.5pt;
-  line-height: 1.42;
-  color: #111111;
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+  font-size: 9.0pt;
+  line-height: 1.44;
+  color: #111827;
   margin: 0;
   text-align: justify;
   hyphens: auto;
@@ -56,21 +57,21 @@ h1.doc-title {
   border-bottom: 1.2pt solid #0f172a;
 }
 h2 {
-  font-family: "Cambria", "Times New Roman", serif;
-  font-size: 12pt;
+  font-family: "Inter", "Segoe UI Variable Display", "Segoe UI", Arial, sans-serif;
+  font-size: 10.8pt;
   font-weight: 700;
-  color: #000000;
-  margin: 12pt 0 4pt 0;
-  border-bottom: 0.6pt solid #94a3b8;
+  color: #0f172a;
+  margin: 10pt 0 4pt 0;
+  border-bottom: 0.6pt solid #cbd5e1;
   padding-bottom: 1.5pt;
   page-break-after: avoid;
 }
 h3 {
-  font-family: "Cambria", "Times New Roman", serif;
-  font-size: 10.8pt;
-  font-weight: 700;
-  color: #111111;
-  margin: 9pt 0 3pt 0;
+  font-family: "Inter", "Segoe UI Variable Display", "Segoe UI", Arial, sans-serif;
+  font-size: 9.8pt;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 8pt 0 3pt 0;
   page-break-after: avoid;
 }
 p { margin: 0 0 5.5pt 0; }
@@ -78,7 +79,7 @@ ul, ol { margin: 2pt 0 6pt 18pt; padding: 0; }
 li { margin-bottom: 2.5pt; }
 code {
   font-family: "Consolas", "Courier New", monospace;
-  font-size: 8.8pt;
+  font-size: 8.2pt;
   background: transparent;
   padding: 0;
 }
@@ -95,12 +96,12 @@ th, td {
   border-bottom: 0.4pt solid #cbd5e1;
 }
 th {
-  font-family: "Cambria", "Times New Roman", serif;
-  font-weight: 700;
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+  font-weight: 600;
   background: #f8fafc;
-  border-top: 1.2pt solid #000000;
-  border-bottom: 0.8pt solid #000000;
-  color: #000000;
+  border-top: 1.1pt solid #0f172a;
+  border-bottom: 0.8pt solid #0f172a;
+  color: #0f172a;
 }
 tr:last-child td { border-bottom: 1.2pt solid #0f172a; }
 tr.group td {
@@ -139,29 +140,28 @@ LIPICS_EXTRA_CSS = """
   margin: 23mm 25mm 23mm 25mm;
   @top-left {
     content: "Mohamed, Elmahdy, Mahmoud, Elsayed, and Ghabrial";
-    font-family: "Times New Roman", "Cambria", serif;
-    font-size: 8.5pt;
-    font-style: italic;
-    color: #334155;
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+    font-size: 7.8pt;
+    color: #475569;
   }
   @top-right {
     content: "Bytes vs. Code Points in Arabic UTF-8";
-    font-family: "Times New Roman", "Cambria", serif;
-    font-size: 8.5pt;
-    font-style: italic;
-    color: #334155;
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+    font-size: 7.8pt;
+    color: #475569;
   }
   @bottom-right {
     content: "Page " counter(page) " of " counter(pages);
-    font-family: "Times New Roman", "Cambria", serif;
-    font-size: 8.8pt;
-    color: #111111;
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+    font-size: 8pt;
+    font-weight: 500;
+    color: #0f172a;
   }
   @bottom-left {
     content: "Algorithms Course Project — LIPIcs Style";
-    font-family: "Times New Roman", "Cambria", serif;
-    font-size: 8pt;
-    color: #475569;
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+    font-size: 7.6pt;
+    color: #64748b;
   }
   @bottom-center { content: none; }
 }
@@ -170,10 +170,10 @@ LIPICS_EXTRA_CSS = """
   @top-right { content: none; }
 }
 body {
-  font-family: "Times New Roman", "Cambria", "Liberation Serif", serif;
-  font-size: 10.6pt;
-  line-height: 1.44;
-  color: #111111;
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+  font-size: 9.2pt;
+  line-height: 1.46;
+  color: #111827;
 }
 .lipics-banner {
   border-top: 3pt solid #0f172a;
@@ -181,11 +181,11 @@ body {
   margin-bottom: 10pt;
 }
 .lipics-title {
-  font-family: "Cambria", "Times New Roman", serif;
-  font-size: 18pt;
+  font-family: "Inter", "Segoe UI Variable Display", "Segoe UI", Arial, sans-serif;
+  font-size: 17pt;
   font-weight: 700;
   line-height: 1.24;
-  color: #000000;
+  color: #0f172a;
   text-align: left;
   margin: 0 0 10pt 0;
 }
@@ -645,6 +645,7 @@ def render(html_text: str, name: str, pdf_name: str, browser: str) -> None:
         "--disable-gpu",
         "--no-sandbox",
         "--no-pdf-header-footer",
+        "--virtual-time-budget=3000",
         "--allow-file-access-from-files",
         f"--print-to-pdf={pdf_path}",
         html_path.resolve().as_uri(),
