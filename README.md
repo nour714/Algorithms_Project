@@ -2,8 +2,8 @@
 
 **Course:** Algorithms — Experimental Algorithmics Project (Topic #15)  
 **Research Question:** *Do KMP, Boyer–Moore–Horspool, and Aho–Corasick rank differently on Arabic UTF-8 text than on English, and does operating on raw UTF-8 bytes versus decoded Unicode code points matter?*
-         
----
+                  
+---     
  
 ## Key Results
  
