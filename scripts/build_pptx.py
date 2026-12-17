@@ -109,13 +109,8 @@ def add_chrome(slide, section, title, speaker, num, total=10):
     # Section kicker
     add_text(slide, 0.6, 0.16, 8.0, 0.25, section.upper(), size=9.5, bold=True, color=TEAL_DK)
     # Slide title
-    add_text(slide, 0.6, 0.39, 10.2, 0.52, title, size=23, bold=True, color=NAVY)
-
-    # Speaker pill top-right
-    pill = add_rect(slide, 10.35, 0.34, 2.38, 0.40, CANVAS, border_color=BORDER, border_pt=0.75, rounded=True)
-    pill.adjustments[0] = 0.45
-    add_text(slide, 10.42, 0.38, 2.24, 0.32, speaker, size=10.5, bold=True, color=SLATE,
-             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_text(slide, 0.6, 0.39, 12.1, 0.52, title, size=23, bold=True, color=NAVY)
+    _ = speaker  # kept in slide speaker notes instead of header pill
 
     # Footer
     add_rect(slide, 0.6, 7.06, SLIDE_W - 1.2, 0.015, BORDER)
