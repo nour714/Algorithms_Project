@@ -1,0 +1,35 @@
+# Build artifacts & compiled binaries
+build/
+*.exe
+*.pdb
+*.obj
+*.o
+*.out
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Large intermediate raw downloads (reproducible via scripts/download_data.py)
+data/arabic/*.txt
+data/english/*.txt
+
+# Overleaf temporary LaTeX files
+*.aux
+*.log
+*.bbl
+*.blg
+*.toc
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Private study notes (do not upload to public repo)
+docs/Study_Guide_Arabic.md
+docs/html/
+
+# OS files
+.DS_Store
+Thumbs.db

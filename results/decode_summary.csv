@@ -1,0 +1,4 @@
+corpus,text_MB,decode_med_ms,decode_MB_s,utf32_MB
+english_sahih,6.9,19.98,345.1,27.59
+quran_clean,6.0,15.49,387.3,13.84
+quran_diacritized,7.69,16.32,471.0,16.75

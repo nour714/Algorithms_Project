@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{Bytes vs.\ Code Points in Arabic UTF-8: An Experimental Study of Exact String Matching Algorithms}}
+\author{
+  Nour El-Din Wael Abdelraouf Mohamed \and Yasser Walid Abdelgawad Elmahdy \and Ibrahim Abdelsalam Mahmoud \and Nasr El-Din Ibrahim Elsayed \and John Asaad Ghabrial \\
+  \small Algorithms Course Project Proposal --- Topic \#15: Exact String Matching on Arabic
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\section{Research Question and Hypotheses}
+\textbf{Research Question.} \emph{Do KMP, Boyer--Moore--Horspool, and Aho--Corasick rank differently on Arabic UTF-8 text than on English, and does operating on raw UTF-8 bytes versus decoded Unicode code points change their throughput and memory trade-offs?}
+
+\textbf{Hypotheses.}
+\begin{enumerate}[noitemsep,topsep=2pt]
+  \item[\textbf{H1}] On raw UTF-8 bytes, Boyer--Moore--Horspool (BMH) suffers severe shift degradation on Arabic compared to English because nearly every Arabic character is a 2-byte sequence whose leading byte is \texttt{0xD8} or \texttt{0xD9}, causing frequent bad-character collisions and short shifts.
+  \item[\textbf{H2}] Decoding to UTF-32 code points restores BMH's large shift distances (fewer character comparisons), but increases memory bandwidth by $4\times$, creating a crossover point in pattern length $m$ where code-point BMH beats byte-level BMH.
+  \item[\textbf{H3}] For multi-pattern matching, byte-level Aho--Corasick uses dense 256-entry transition tables with high cache locality, whereas code-point Aho--Corasick requires sparse transitions (or high memory overhead), reversing the speed/memory trade-off as the pattern count $k$ grows.
+\end{enumerate}
+
+\section{Algorithms, Baselines, and Ablations}
+All algorithms will be implemented in \textbf{C++20} and compiled with \texttt{-O3 -march=native} under identical hardware, compiler, and optimization flags:
+\begin{itemize}[noitemsep,topsep=2pt]
+  \item \textbf{Team Implementations (Bytes \& Code Points):} (0) Naive linear-scan baseline ($O(nm)$, extending Chapter~2 Linear Search); (1) Knuth--Morris--Pratt (KMP)~\cite{kmp1977}; (2) Boyer--Moore--Horspool (BMH)~\cite{horspool1980}; (3) Aho--Corasick~\cite{ahocorasick1975} with both dense byte transitions and compact sorted code-point transitions (searched via Binary Search).
+  \item \textbf{State-of-the-Art Library Baselines:} \texttt{std::string::find}, C++17 \texttt{std::boyer\_moore\_horspool\_searcher}, and \texttt{memmem} / SIMD-accelerated searchers (plus \texttt{daachorse} / Rust \texttt{aho-corasick} as multi-pattern reference).
+  \item \textbf{Ablations:} (i) UTF-8 bytes vs.\ UTF-32 code points (with and without decoding cost included); (ii) Arabic text with diacritics (tashkeel) vs.\ stripped diacritics; (iii) pattern length $m \in \{4, 8, 16, 32, 64\}$ characters; (iv) multi-pattern set size $k \in \{10, 100, 1000, 10000\}$.
+\end{itemize}
+
+\section{Benchmarks and Experimental Methodology}
+\textbf{Benchmark Corpora.} We evaluate on real public Arabic and English texts:
+\begin{enumerate}[noitemsep,topsep=2pt]
+  \item \textbf{Arabic:} Quran text from \textbf{Tanzil} (both diacritized and plain versions, used for diacritics ablation and parameter tuning on a held-out split), \textbf{Arabic Wikipedia} dump (modern standard Arabic, 100+~MB), and \textbf{OpenITI} classical Arabic corpus.
+  \item \textbf{English (Control):} \textbf{English Wikipedia} and \textbf{Pizza\&Chili English} corpus matched by byte size and character count.
+\end{enumerate}
+
+\textbf{Correctness, Timing, and Statistics.}
+\begin{itemize}[noitemsep,topsep=2pt]
+  \item \textbf{Correctness First:} Every solver's exact match count and match offsets are verified against a brute-force oracle and \texttt{std::string::find} on 100\% of test patterns before timing.
+  \item \textbf{Measures:} We report (1) search throughput (MB/s and ns/char), (2) peak memory footprint (especially automaton size for Aho--Corasick), and (3) character comparisons and hardware cache misses (\texttt{perf}). File I/O is excluded from timing.
+  \item \textbf{Protocol:} After warm-up, every measurement is repeated at least 5 times with fixed random seeds; we report \textbf{median} and \textbf{IQR}. Paired comparisons use the \textbf{Wilcoxon signed-rank test} with reported $p$-values.
+  \item \textbf{Scaling and Case Analysis:} We provide log--log scaling plots against text size $n$ (comparing against $O(n+m)$) and analyze at least three concrete Arabic patterns (short diacritized word, long plain phrase, and 1,000-word dictionary search).
+\end{itemize}
+
+\section{Related Work}
+Exact string matching builds on linear-time prefix-function matching by \textbf{Knuth, Morris, and Pratt}~\cite{kmp1977}, right-to-left skipping by \textbf{Boyer and Moore}~\cite{bm1977} and its simplified bad-character variant by \textbf{Horspool}~\cite{horspool1980}, and multi-pattern automaton matching by \textbf{Aho and Corasick}~\cite{ahocorasick1975}. Comprehensive experimental taxonomies by \textbf{Navarro and Raffinot}~\cite{navarro2002} and \textbf{Faro and Lecroq}~\cite{faro2013} evaluate dozens of algorithms primarily on ASCII English, DNA, and binary alphabets. However, multi-byte UTF-8 encodings of non-Latin scripts such as Arabic introduce structural byte-frequency skew (\texttt{0xD8}/\texttt{0xD9} prefixes and optional combining diacritics) that alters shift-table behavior and cache efficiency---a gap our study systematically measures and explains.
+
+\section{Team Work Split}
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Member} & \textbf{Role} & \textbf{Owned Components and Deliverables} \\
+\midrule
+Nour El-Din Wael & KMP \& Correctness Oracle & KMP (UTF-8 bytes \& UTF-32 code points), exact match verifier against brute-force/STL oracle. \\
+Yasser Walid & Boyer--Moore--Horspool & BMH (bytes \& code points), shift-distance instrumentation analyzing \texttt{0xD8}/\texttt{0xD9} byte skew. \\
+Ibrahim Abdelsalam & Aho--Corasick & Multi-pattern Aho--Corasick (dense 256-byte table vs.\ compact code-point trie) and memory profiling. \\
+Nasr El-Din Ibrahim & Corpora \& Baselines & Tanzil, Arabic/English Wikipedia, OpenITI pipeline, pattern generator, diacritics stripper, STL/library baselines. \\
+John Asaad & Harness, Stats \& Analysis & C++ benchmarking harness, \texttt{perf} cache-miss profiling, Wilcoxon tests, log--log plots, and paper assembly. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{6}
+\small
+\setlength{\itemsep}{1pt}
+\bibitem{kmp1977} D.~E. Knuth, J.~H. Morris, Jr., and V.~R. Pratt. Fast pattern matching in strings. \emph{SIAM Journal on Computing}, 6(2):323--350, 1977.
+\bibitem{bm1977} R.~S. Boyer and J.~S. Moore. A fast string searching algorithm. \emph{Communications of the ACM}, 20(10):762--772, 1977.
+\bibitem{horspool1980} R.~N. Horspool. Practical fast searching in strings. \emph{Software: Practice and Experience}, 10(6):501--506, 1980.
+\bibitem{ahocorasick1975} A.~V. Aho and M.~J. Corasick. Efficient string matching: An aid to bibliographic search. \emph{Communications of the ACM}, 18(6):333--340, 1975.
+\bibitem{navarro2002} G.~Navarro and M.~Raffinot. \emph{Flexible Pattern Matching in Strings}. Cambridge University Press, 2002.
+\bibitem{faro2013} S.~Faro and T.~Lecroq. The exact online string matching problem: A review of the most recent results. \emph{ACM Computing Surveys}, 45(2):13:1--13:42, 2013.
+\end{thebibliography}
+
+\end{document}

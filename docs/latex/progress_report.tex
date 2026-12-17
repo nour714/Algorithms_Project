@@ -1,0 +1,78 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+
+\title{\textbf{Progress Report (Week 5): Exact String Matching on Arabic UTF-8}}
+\author{
+  Nour El-Din Wael Abdelraouf Mohamed \and Yasser Walid Abdelgawad Elmahdy \and Ibrahim Abdelsalam Mahmoud \\
+  Nasr El-Din Ibrahim Elsayed \and John Asaad Ghabrial \\
+  \small Algorithms Course Project --- Topic \#15: Exact String Matching on Arabic
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\section{Working Implementations and Correctness Verification}
+All planned algorithms are implemented in C++20 (\texttt{include/}), compiled with \texttt{Clang 22.1.8} (\texttt{-std=c++20 -O3}, \texttt{x86\_64-unknown-windows-gnu}), and verified against \texttt{std::string\_view::find} as an exact oracle before timing (\texttt{src/test\_correctness.cpp}).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}X l c@{}}
+\toprule
+\textbf{Component} & \textbf{Owner} & \textbf{Status} \\
+\midrule
+\texttt{utf8\_utils.hpp} (UTF-8 $\leftrightarrow$ UTF-32 decoder, diacritics stripper) & Shared & Verified \\
+\texttt{naive.hpp} (Ch.~2 linear scan) \& \texttt{kmp.hpp} (Bytes + CodePoints) & Nour El-Din Wael & Verified \\
+\texttt{bmh.hpp} (256-byte vs.\ 2,048-entry Unicode table + shift counter) & Yasser Walid & Verified \\
+\texttt{aho\_corasick.hpp} (Dense 256 DFA vs.\ binary-search sorted trie) & Ibrahim Abdelsalam & Verified \\
+\texttt{download\_data.py} \& \texttt{prepare\_patterns.py} (Tanzil corpora) & Nasr El-Din Ibrahim & Verified \\
+\texttt{main\_bench.cpp} \& \texttt{analyze.py} (Harness, Wilcoxon, plots) & John Asaad & Verified \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Test Output (\texttt{test\_correctness.exe}):} Passed 100\% of overlapping exact-match counts across Arabic UTF-8 (6 patterns, 7 matches), Arabic stripped diacritics (4 patterns, 9 matches), and English ASCII (5 patterns, 4 matches).
+
+\section{Benchmarking Harness and Baseline Validation}
+\begin{itemize}
+  \item \textbf{Machine:} Intel Core i7-8850H @ 2.60~GHz (6C/12T), 31.8~GB RAM, Windows 11 Pro (\texttt{10.0.26300}).
+  \item \textbf{Parallel Corpora (Tanzil.net):} \texttt{quran\_clean} (780~KB base; 42.33\% \texttt{0xD8/0xD9}), \texttt{quran\_diacritized} (1.34~MB base; 45.51\% \texttt{0xD8/0xD9}), and \texttt{english\_sahih} (898~KB base; 0.00\% \texttt{0xD8/0xD9}), tiled $6\times$--$8\times$ (6.0--7.7~MB) for stable millisecond timings.
+  \item \textbf{Protocol:} File I/O excluded; warm-up + 5 repetitions across 100 stratified patterns ($m \in \{4,8,16,32\}$, \texttt{seed=42}). Reports median and IQR throughput (UTF-8 MB/s).
+  \item \textbf{Literature Check:} On English ASCII, \texttt{STL\_BMH} (2,078.3~MB/s) and \texttt{BMH\_Bytes} (1,893.7~MB/s) beat \texttt{KMP\_Bytes} (637.9~MB/s) by $2.95\times$, matching Faro \& Lecroq (2013) where Horspool exceeds KMP by $2\times$--$4\times$ on English prose.
+\end{itemize}
+
+\section{Preliminary Comparison Results}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\textbf{Algorithm} & \texttt{english\_sahih} (MB/s) & \texttt{quran\_clean} (MB/s) & \texttt{quran\_diacritized} (MB/s) \\
+\midrule
+\texttt{STL\_BMH} (baseline) & \textbf{2,078.3} & \textbf{2,839.8} & \textbf{2,887.2} \\
+\texttt{BMH\_CodePoints}     & 1,582.1 & 2,759.7 & 2,832.5 \\
+\texttt{BMH\_Bytes}          & 1,893.7 & 2,443.8 & 2,560.1 \\
+\texttt{KMP\_CodePoints}     & 849.5   & 1,502.1 & 1,541.2 \\
+\texttt{Naive\_Bytes}        & 655.0   & 346.3   & 377.5 \\
+\texttt{STL\_find} (baseline)& 1,033.7 & 310.9   & 275.7 \\
+\texttt{KMP\_Bytes}          & 637.9   & 305.7   & 316.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Early Finding:} The ranking reverses between English and Arabic. On English, \texttt{BMH\_Bytes} beats \texttt{BMH\_CodePoints} ($0.84\times$, $p=3.37\times 10^{-16}$). On Arabic, \texttt{BMH\_CodePoints} beats \texttt{BMH\_Bytes} ($1.13\times$, $p=2.08\times 10^{-5}$), \texttt{KMP\_CodePoints} beats \texttt{KMP\_Bytes} by \textbf{4.91$\times$} ($p=3.90\times 10^{-18}$), and \texttt{STL\_find} drops from 1,033.7~MB/s to 275.7--310.9~MB/s due to \texttt{0xD8/0xD9} first-byte collisions.
+
+\section{Plan for Weeks 6--8}
+\textbf{Week 6:} Finish multi-pattern Aho--Corasick sweeps ($k=10\dots 1{,}000$), decode-time ablation, log--log scaling plots, and concrete Arabic case studies. \textbf{Week 7:} Write the complete 8--12 page LIPIcs final paper and generate all publication figures. \textbf{Week 8:} Polish the public GitHub repository with one-command \texttt{run\_all.ps1} and rehearse the 10-minute 5-member presentation.
+
+\end{document}

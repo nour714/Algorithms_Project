@@ -1,0 +1,16 @@
+corpus,pair,n_patterns,speedup_b_over_a,W_stat,p_value,significant_0.05
+english_sahih,BMH_Bytes vs BMH_CodePoints,100,0.84,152.0,3.374e-16,True
+english_sahih,KMP_Bytes vs KMP_CodePoints,100,1.332,0.0,3.897e-18,True
+english_sahih,KMP_Bytes vs BMH_Bytes,100,2.953,3.0,4.266e-18,True
+english_sahih,STL_find vs BMH_Bytes,100,1.822,1232.0,8.758e-06,True
+english_sahih,Naive_Bytes vs KMP_Bytes,100,0.974,1635.0,2.213e-03,True
+quran_clean,BMH_Bytes vs BMH_CodePoints,100,1.129,1287.0,2.075e-05,True
+quran_clean,KMP_Bytes vs KMP_CodePoints,100,4.913,0.0,3.897e-18,True
+quran_clean,KMP_Bytes vs BMH_Bytes,100,7.993,0.0,3.897e-18,True
+quran_clean,STL_find vs BMH_Bytes,100,7.861,0.0,3.897e-18,True
+quran_clean,Naive_Bytes vs KMP_Bytes,100,0.883,0.0,3.897e-18,True
+quran_diacritized,BMH_Bytes vs BMH_CodePoints,100,1.106,796.0,2.767e-09,True
+quran_diacritized,KMP_Bytes vs KMP_CodePoints,100,4.875,0.0,3.897e-18,True
+quran_diacritized,KMP_Bytes vs BMH_Bytes,100,8.099,0.0,3.897e-18,True
+quran_diacritized,STL_find vs BMH_Bytes,100,9.286,0.0,3.897e-18,True
+quran_diacritized,Naive_Bytes vs KMP_Bytes,100,0.837,27.0,8.778e-18,True
