@@ -27,7 +27,7 @@ ROW_ALT = RGBColor(248, 250, 252)
 BODY = RGBColor(51, 65, 85)       # #334155
 MUTED = RGBColor(100, 116, 139)   # #64748B
 
-FONT = "Segoe UI"
+FONT = "Inter"
 MONO = "Consolas"
 
 FIG_DIR = Path("results/figures")
@@ -294,9 +294,10 @@ def build():
              size=10.5, bold=True, color=RGBColor(94, 234, 212),
              align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # Centered Hero Title & Subtitle
-    add_text(s, 0.9, 1.42, 11.53, 0.95, "Bytes vs. Code Points in Arabic UTF-8",
-             size=44, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    # Centered Hero Title & Subtitle (Inter Bold with tight display tracking)
+    t_box = add_text(s, 0.7, 1.40, 11.93, 0.95, "Bytes vs. Code Points in Arabic UTF-8",
+                     size=42, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    t_box.text_frame.paragraphs[0].runs[0]._r.get_or_add_rPr().set("spc", "-100")
     add_text(s, 1.4, 2.32, 10.53, 0.50, "An Experimental Study of Exact String Matching Algorithms",
              size=20, color=RGBColor(203, 213, 225), align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
