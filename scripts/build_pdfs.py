@@ -137,109 +137,130 @@ td.ctr, th.ctr { text-align: center; }
 LIPICS_EXTRA_CSS = """
 @page {
   size: A4 portrait;
-  margin: 23mm 25mm 23mm 25mm;
-  @top-left {
-    content: "Mohamed, Elmahdy, Mahmoud, Elsayed, and Ghabrial";
-    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
-    font-size: 7.8pt;
-    color: #475569;
-  }
+  margin: 18mm 20mm 18mm 20mm;
+  @top-left { content: none; }
   @top-right {
     content: "Bytes vs. Code Points in Arabic UTF-8";
     font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
-    font-size: 7.8pt;
+    font-size: 7.5pt;
+    color: #94a3b8;
+  }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
+    font-size: 8.2pt;
+    font-weight: 500;
     color: #475569;
   }
-  @bottom-right {
-    content: "Page " counter(page) " of " counter(pages);
-    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
-    font-size: 8pt;
-    font-weight: 500;
-    color: #0f172a;
-  }
-  @bottom-left {
-    content: "Algorithms Course Project — LIPIcs Style";
-    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
-    font-size: 7.6pt;
-    color: #64748b;
-  }
-  @bottom-center { content: none; }
 }
 @page :first {
-  @top-left { content: none; }
   @top-right { content: none; }
 }
 body {
   font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
-  font-size: 9.2pt;
-  line-height: 1.46;
-  color: #111827;
+  font-size: 9.4pt;
+  line-height: 1.48;
+  color: #1e293b;
 }
 .lipics-banner {
-  border-top: 3pt solid #0f172a;
-  padding-top: 10pt;
+  border-top: 3.5pt solid #0f172a;
+  padding-top: 12pt;
   margin-bottom: 10pt;
+}
+.lipics-kicker {
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0d9488;
+  margin: 0 0 6pt 0;
 }
 .lipics-title {
   font-family: "Inter", "Segoe UI Variable Display", "Segoe UI", Arial, sans-serif;
-  font-size: 17pt;
+  font-size: 18pt;
   font-weight: 700;
-  line-height: 1.24;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
   color: #0f172a;
   text-align: left;
-  margin: 0 0 10pt 0;
+  margin: 0 0 12pt 0;
 }
-.lipics-author {
-  font-size: 9.8pt;
-  font-weight: 700;
+.authors-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6pt 18pt;
+  margin: 0 0 4pt 0;
+}
+.author-item {
+  font-size: 9pt;
+  font-weight: 600;
   color: #0f172a;
-  margin: 2pt 0 0 0;
-  text-align: left;
 }
 .lipics-affil {
-  font-size: 8.8pt;
-  color: #475569;
-  margin: 0 0 4pt 0;
+  font-size: 8.4pt;
+  color: #64748b;
+  margin: 2pt 0 6pt 0;
   text-align: left;
 }
 .abstract-box {
-  border-top: 0.8pt solid #94a3b8;
-  border-bottom: 0.8pt solid #94a3b8;
-  padding: 8pt 0;
-  margin: 12pt 0 10pt 0;
-  font-size: 9.3pt;
-  line-height: 1.42;
+  background: #f8fafc;
+  border-left: 3pt solid #0d9488;
+  border-top: none;
+  border-bottom: none;
+  border-radius: 0 4pt 4pt 0;
+  padding: 10pt 12pt;
+  margin: 12pt 0 8pt 0;
+  font-size: 9pt;
+  line-height: 1.46;
 }
 .abstract-box h4 {
-  font-size: 9.5pt;
-  font-weight: 800;
+  font-size: 8.8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   margin: 0 0 4pt 0;
-  color: #0f172a;
+  color: #0d9488;
 }
 .meta-line {
-  font-size: 8.6pt;
-  color: #334155;
-  margin: 3pt 0;
+  font-size: 8.2pt;
+  color: #475569;
+  margin: 2.5pt 0;
 }
 h2 {
-  font-size: 12.2pt;
-  border-bottom: none;
-  margin: 15pt 0 6pt 0;
+  font-size: 12pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  border-bottom: 1pt solid #e2e8f0;
+  padding-bottom: 3pt;
+  margin: 16pt 0 7pt 0;
   color: #0f172a;
 }
 h2 .secnum {
-  color: #64748b;
-  margin-right: 6pt;
+  color: #0d9488;
+  margin-right: 7pt;
+  font-weight: 700;
+}
+h3 {
+  font-size: 10.2pt;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 11pt 0 4pt 0;
 }
 .fig-wrap {
   text-align: center;
-  margin: 10pt 0 12pt 0;
+  margin: 10pt 0 11pt 0;
+  padding: 6pt;
+  background: #ffffff;
+  border: 0.5pt solid #e2e8f0;
+  border-radius: 4pt;
   page-break-inside: avoid;
 }
 .fig-wrap img {
-  max-width: 96%;
+  max-width: 76%;
   height: auto;
-  border: 0.4pt solid #e2e8f0;
+  border: none;
 }
 """
 
@@ -368,12 +389,16 @@ PROGRESS_HTML = f"""<!DOCTYPE html>
 FINAL_PAPER_HTML = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><style>{BASE_CSS}{LIPICS_EXTRA_CSS}</style></head><body>
 <div class="lipics-banner">
+  <div class="lipics-kicker">Algorithms Course Project &bull; Topic #15 &bull; Experimental Study</div>
   <h1 class="lipics-title">Bytes vs. Code Points in Arabic UTF-8: An Experimental Study of Exact String Matching Algorithms</h1>
-  <div class="lipics-author">Nour El-Din Wael Abdelraouf Mohamed</div><div class="lipics-affil">Department of Computer Science</div>
-  <div class="lipics-author">Yasser Walid Abdelgawad Elmahdy</div><div class="lipics-affil">Department of Computer Science</div>
-  <div class="lipics-author">Ibrahim Abdelsalam Mahmoud</div><div class="lipics-affil">Department of Computer Science</div>
-  <div class="lipics-author">Nasr El-Din Ibrahim Elsayed</div><div class="lipics-affil">Department of Computer Science</div>
-  <div class="lipics-author">John Asaad Ghabrial</div><div class="lipics-affil">Department of Computer Science</div>
+  <div class="authors-grid">
+    <span class="author-item">Nour El-Din Wael Abdelraouf Mohamed</span>
+    <span class="author-item">Yasser Walid Abdelgawad Elmahdy</span>
+    <span class="author-item">Ibrahim Abdelsalam Mahmoud</span>
+    <span class="author-item">Nasr El-Din Ibrahim Elsayed</span>
+    <span class="author-item">John Asaad Ghabrial</span>
+  </div>
+  <div class="lipics-affil">Department of Computer Science</div>
 </div>
 
 <div class="abstract-box">
