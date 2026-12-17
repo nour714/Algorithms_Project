@@ -2,7 +2,8 @@
 5 team members x 2 slides each (2 min per member = 10 min total).
 """
 from pathlib import Path
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageDraw
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -207,6 +208,69 @@ def add_notes(slide, text):
     slide.notes_slide.notes_text_frame.text = text
 
 
+def generate_cover_bg(out_path: Path) -> Path:
+    """Generate a crisp 1920x1080 deep-navy editorial gradient + subtle mesh background."""
+    w, h = 1920, 1080
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    xn = xx / w
+    yn = yy / h
+
+    # Base vertical/diagonal gradient: #060B17 -> #0F1D36
+    r = 6 + (15 - 6) * (0.6 * xn + 0.4 * yn)
+    g = 11 + (29 - 11) * (0.6 * xn + 0.4 * yn)
+    b = 23 + (54 - 23) * (0.6 * xn + 0.4 * yn)
+
+    # Soft radial teal glow (top-right)
+    d1 = ((xn - 0.86) ** 2) / 0.14 + ((yn - 0.14) ** 2) / 0.22
+    glow1 = np.exp(-d1)
+    r += glow1 * 14
+    g += glow1 * 115
+    b += glow1 * 110
+
+    # Soft radial blue/indigo glow (bottom-left)
+    d2 = ((xn - 0.12) ** 2) / 0.18 + ((yn - 0.88) ** 2) / 0.24
+    glow2 = np.exp(-d2)
+    r += glow2 * 22
+    g += glow2 * 52
+    b += glow2 * 118
+
+    # Faint subtle warm-amber glow (center-right mid)
+    d3 = ((xn - 0.78) ** 2) / 0.08 + ((yn - 0.72) ** 2) / 0.14
+    glow3 = np.exp(-d3)
+    r += glow3 * 48
+    g += glow3 * 28
+    b += glow3 * 10
+
+    rgb = np.stack([r, g, b], axis=-1)
+    rgb = np.clip(rgb, 0, 255).astype(np.uint8)
+    img = Image.fromarray(rgb, mode="RGB").convert("RGBA")
+
+    # Subtle architectural dot-grid & diagonal accent lines
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    for gx in range(0, w, 64):
+        draw.line([(gx, 0), (gx, h)], fill=(148, 163, 184, 10), width=1)
+    for gy in range(0, h, 64):
+        draw.line([(0, gy), (w, gy)], fill=(148, 163, 184, 10), width=1)
+
+    # Delicate geometric rings in top-right corner
+    for rad, alpha in [(220, 28), (340, 20), (460, 13)]:
+        cx, cy = int(w * 0.90), int(h * 0.12)
+        draw.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=(45, 212, 191, alpha), width=2)
+
+    # Delicate diagonal corner lines bottom-left
+    for offset, alpha in [(0, 24), (28, 16), (56, 10)]:
+        draw.line([(0, h - 180 + offset), (260 - offset, h)], fill=(56, 189, 248, alpha), width=2)
+
+    # Soft vignette around edges for high text contrast
+    vig = np.clip(1.0 - 0.35 * (((xn - 0.5) * 2) ** 2 + ((yn - 0.5) * 2) ** 2), 0.55, 1.0)
+    out = Image.alpha_composite(img, overlay).convert("RGB")
+    arr = np.array(out, dtype=np.float32) * vig[..., None]
+    out = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB")
+    out.save(str(out_path), optimize=True)
+    return out_path
+
+
 def build():
     prs = Presentation()
     prs.slide_width = Inches(SLIDE_W)
@@ -217,50 +281,65 @@ def build():
     # SLIDE 1 — HERO TITLE (Nour El-Din Wael, 0:00–1:00)
     # =========================================================================
     s = prs.slides.add_slide(blank)
-    set_bg(s, NAVY)
-    # Geometric accent strips
-    add_rect(s, 0, 0, 0.22, SLIDE_H, TEAL)
-    add_rect(s, 11.7, 0, 1.633, SLIDE_H, RGBColor(17, 26, 46))
-    add_rect(s, 11.7, 0, 0.04, SLIDE_H, RGBColor(30, 58, 76))
-    # Subtle decorative byte blocks on right
-    for i, (hx, col) in enumerate([("0xD8", TEAL), ("0xA7", SLATE), ("0xD9", AMBER), ("0x84", SLATE), ("0xD8", TEAL), ("0xB9", SLATE)]):
-        add_rect(s, 12.05, 1.15 + i * 0.88, 0.92, 0.62, col, border_color=RGBColor(71, 85, 105), rounded=True)
-        add_text(s, 12.05, 1.15 + i * 0.88, 0.92, 0.62, hx, size=13, bold=True, color=WHITE,
-                 font_name=MONO, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    bg_path = generate_cover_bg(FIG_DIR / "slide1_bg.png")
+    s.shapes.add_picture(str(bg_path), Inches(0), Inches(0), width=Inches(SLIDE_W), height=Inches(SLIDE_H))
 
-    add_text(s, 0.85, 1.05, 10.2, 0.35, "ALGORITHMS COURSE PROJECT   •   TOPIC #15   •   EXPERIMENTAL STUDY",
-             size=11.5, bold=True, color=RGBColor(45, 212, 191))
-    add_text(s, 0.85, 1.55, 10.3, 1.15, "Bytes vs. Code Points in Arabic UTF-8",
-             size=40, bold=True, color=WHITE)
-    add_text(s, 0.85, 2.48, 10.2, 0.55, "An Experimental Study of Exact String Matching Algorithms",
-             size=21, color=RGBColor(203, 213, 225))
+    # Thin crisp top accent line
+    add_rect(s, 0, 0, SLIDE_W, 0.09, TEAL)
 
-    # Research question box
-    add_rect(s, 0.85, 3.35, 10.2, 1.22, SLATE, border_color=TEAL, border_pt=1.2, rounded=True)
-    add_rect(s, 0.85, 3.35, 0.1, 1.22, TEAL)
-    add_text(s, 1.18, 3.48, 9.6, 0.28, "RESEARCH QUESTION", size=9.5, bold=True, color=RGBColor(45, 212, 191))
-    add_text(s, 1.18, 3.76, 9.6, 0.72,
+    # Top centered pill badge
+    badge = add_rect(s, 4.15, 0.72, 5.03, 0.42, RGBColor(15, 36, 54), border_color=TEAL, border_pt=1.0, rounded=True)
+    badge.adjustments[0] = 0.5
+    add_text(s, 4.15, 0.72, 5.03, 0.42, "ALGORITHMS COURSE PROJECT   •   TOPIC #15",
+             size=10.5, bold=True, color=RGBColor(94, 234, 212),
+             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    # Centered Hero Title & Subtitle
+    add_text(s, 0.9, 1.42, 11.53, 0.95, "Bytes vs. Code Points in Arabic UTF-8",
+             size=44, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_text(s, 1.4, 2.32, 10.53, 0.50, "An Experimental Study of Exact String Matching Algorithms",
+             size=20, color=RGBColor(203, 213, 225), align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    # Short centered teal divider bar
+    add_rect(s, 5.95, 2.98, 1.43, 0.06, TEAL, rounded=True)
+
+    # Centered Research Question glass card
+    add_rect(s, 1.55, 3.34, 10.23, 1.18, RGBColor(13, 24, 43), border_color=RGBColor(45, 212, 191), border_pt=0.9, rounded=True)
+    add_text(s, 1.85, 3.47, 9.63, 0.26, "RESEARCH QUESTION",
+             size=9.5, bold=True, color=RGBColor(94, 234, 212), align=PP_ALIGN.CENTER)
+    add_text(s, 1.95, 3.74, 9.43, 0.66,
              "“Do KMP, Boyer–Moore–Horspool, and Aho–Corasick rank differently on Arabic UTF-8 text than on English, and does operating on raw bytes versus decoded Unicode code points matter?”",
-             size=14.5, italic=True, color=WHITE)
+             size=13.5, italic=True, color=RGBColor(241, 245, 249), align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # 5-member clean grid
+    # Team section header
+    add_text(s, 0.6, 4.92, 12.13, 0.28, "PRESENTED BY",
+             size=9.5, bold=True, color=RGBColor(148, 163, 184), align=PP_ALIGN.CENTER)
+
+    # 5 evenly-spaced, balanced cards with full names + roles
     members = [
-        ("Nour El-Din Wael", "Naive, KMP & Oracle"),
-        ("Yasser Walid", "Boyer–Moore–Horspool"),
-        ("Ibrahim Abdelsalam", "Aho–Corasick"),
-        ("Nasr El-Din Ibrahim", "Corpora & Baselines"),
-        ("John Asaad", "Harness & Statistics"),
+        ("Nour El-Din Wael\nAbdelraouf Mohamed", "Naive, KMP & Oracle"),
+        ("Yasser Walid\nAbdelgawad Elmahdy", "Boyer–Moore–Horspool"),
+        ("Ibrahim Abdelsalam\nMahmoud", "Aho–Corasick"),
+        ("Nasr El-Din Ibrahim\nElsayed", "Corpora & Baselines"),
+        ("John Asaad\nGhabrial", "Harness & Statistics"),
     ]
-    mw = 1.94
+    mw = 2.26
+    gap = 0.205
+    start_x = (SLIDE_W - (5 * mw + 4 * gap)) / 2
     for i, (name, role) in enumerate(members):
-        mx = 0.85 + i * (mw + 0.125)
-        add_rect(s, mx, 5.15, mw, 1.05, RGBColor(20, 30, 52), border_color=RGBColor(51, 65, 85), rounded=True)
-        add_text(s, mx + 0.1, 5.30, mw - 0.2, 0.42, name, size=11, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
-        add_text(s, mx + 0.1, 5.72, mw - 0.2, 0.35, role, size=9, color=RGBColor(148, 163, 184), align=PP_ALIGN.CENTER)
+        mx = start_x + i * (mw + gap)
+        add_rect(s, mx, 5.28, mw, 1.28, RGBColor(15, 26, 46), border_color=RGBColor(51, 65, 85), border_pt=0.8, rounded=True)
+        add_rect(s, mx + 0.02, 5.28, mw - 0.04, 0.05, TEAL if i % 2 == 0 else RGBColor(56, 189, 248))
+        add_text(s, mx + 0.12, 5.44, mw - 0.24, 0.56, name, size=10.5, bold=True, color=WHITE,
+                 align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        add_rect(s, mx + 0.55, 6.06, mw - 1.10, 0.015, RGBColor(51, 65, 85))
+        add_text(s, mx + 0.10, 6.13, mw - 0.20, 0.34, role, size=9.2, color=RGBColor(94, 234, 212),
+                 align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    add_text(s, 0.85, 6.55, 10.2, 0.3,
-             "Full names: Nour El-Din Wael Abdelraouf Mohamed  •  Yasser Walid Abdelgawad Elmahdy  •  Ibrahim Abdelsalam Mahmoud  •  Nasr El-Din Ibrahim Elsayed  •  John Asaad Ghabrial",
-             size=8.8, color=MUTED)
+    # Clean bottom metadata line
+    add_text(s, 0.6, 6.92, 12.13, 0.32,
+             "Department of Computer Science   •   Experimental Algorithmics   •   github.com/nour714/Algorithms_Project",
+             size=9.5, color=RGBColor(148, 163, 184), align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
     add_notes(s, "Speaker: Nour El-Din Wael (0:00–1:00). Welcome the instructor, introduce all 5 team members, and state the single-sentence research question.")
 
     # =========================================================================
